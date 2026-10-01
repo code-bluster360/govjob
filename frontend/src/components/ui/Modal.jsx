@@ -18,6 +18,8 @@ export default function Modal({ open, onClose, title, footer, size = 'md', child
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  const sizeClass = size === 'xl' ? 'max-w-4xl' : size === 'lg' ? 'max-w-2xl' : 'max-w-lg'
+
   return (
     <dialog
       ref={ref}
@@ -26,7 +28,7 @@ export default function Modal({ open, onClose, title, footer, size = 'md', child
         event.preventDefault()
         onClose()
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${size === 'lg' ? 'max-w-2xl' : 'max-w-lg'} rounded-[20px] border border-line bg-surface p-0 text-fg shadow-card backdrop:bg-black/70 backdrop:backdrop-blur-sm`}
+      className={`m-auto w-[calc(100%-2rem)] ${sizeClass} rounded-[20px] border border-line bg-surface p-0 text-fg shadow-card backdrop:bg-black/70 backdrop:backdrop-blur-sm`}
     >
       {open && (
         <>

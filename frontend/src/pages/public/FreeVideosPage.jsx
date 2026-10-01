@@ -6,6 +6,7 @@ import Badge from '../../components/ui/Badge.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Modal from '../../components/ui/Modal.jsx'
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states.jsx'
+import PlyrPlayer from '../../components/video/PlyrPlayer.jsx'
 import { t } from '../../lang/bn.js'
 
 export default function FreeVideosPage() {
@@ -51,6 +52,17 @@ export default function FreeVideosPage() {
       ignore = true
     }
   }, [activeCategory])
+
+  // Auto-open video if ?v= or ?video= is present in URL
+  const videoParam = searchParams.get('v') || searchParams.get('video')
+  useEffect(() => {
+    if (videoParam && videos.length > 0) {
+      const found = videos.find(
+        (v) => String(v.id) === videoParam || v.youtube_id === videoParam
+      )
+      if (found) setActiveVideo(found)
+    }
+  }, [videoParam, videos])
 
   function handleSelectCategory(slug) {
     if (!slug) {
@@ -152,26 +164,27 @@ export default function FreeVideosPage() {
         </div>
       )}
 
-      {/* Video Player Modal */}
+      {/* Video Player Modal with Plyr */}
       {activeVideo && (
         <Modal
           open={Boolean(activeVideo)}
           onClose={() => setActiveVideo(null)}
           title={activeVideo.title}
-          size="lg"
+          size="xl"
         >
           <div className="space-y-4">
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtube_id}?autoplay=1&rel=0`}
-                title={activeVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="size-full border-0"
-              />
-            </div>
+            <PlyrPlayer
+              youtubeId={activeVideo.youtube_id}
+              title={activeVideo.title}
+              autoplay
+            />
+            {activeVideo.category && (
+              <div>
+                <Badge variant="neutral">{activeVideo.category.name}</Badge>
+              </div>
+            )}
             {activeVideo.description && (
-              <p className="text-sm text-fg-muted whitespace-pre-line">
+              <p className="text-sm text-fg-muted whitespace-pre-line leading-relaxed">
                 {activeVideo.description}
               </p>
             )}

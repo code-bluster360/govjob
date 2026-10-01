@@ -144,3 +144,5 @@ These are retained requirements/options, not core-phase blockers:
 | 2026-10-01 | SMS & Live OTP | Integrated BulkSMSBD gateway driver (BulkSmsBdGateway) with live HTTP form posting, response parsing, and error logging to sms.log. Configured SMS_DRIVER=bulksmsbd and BulkSMSBD credentials in config/sms.php and .env. Added Bangla-to-Latin digit normalization (Mobile::toLatinDigits) in OtpService and OtpInput for Bangla mobile keyboards. Whitelisted server IP 103.78.226.100 in BulkSMSBD; verified live SMS dispatch with response code 202 and message IDs. 146 Pest tests (510 assertions) passing clean. |
 
 
+
+| 2026-10-01 | Repository publishing | Removed the hardcoded SMS API-key fallback before uploading the project snapshot. Credentials remain in ignored environment files. GitHub branch upload/merge verification pending. |

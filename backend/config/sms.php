@@ -38,7 +38,7 @@ return [
     */
     'bulksmsbd' => [
         'url' => env('BULKSMSBD_URL', 'https://bulksmsbd.net/api/smsapi'),
-        'api_key' => env('BULKSMSBD_API_KEY', 'wDEzOwe0mO6P4GyRY0cE'),
+        'api_key' => env('BULKSMSBD_API_KEY', ''),
         'sender_id' => env('BULKSMSBD_SENDER_ID', '8809617618840'),
         'type' => env('BULKSMSBD_TYPE', 'text'),
     ],

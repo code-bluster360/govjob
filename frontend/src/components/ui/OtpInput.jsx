@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { toLatinDigits } from '../../lib/mobile.js'
 
 /**
  * 6-box auto-advancing, paste-supporting OTP input (theme.md §5.4).
@@ -10,8 +11,8 @@ export default function OtpInput({ value = '', onChange, disabled = false, error
   const digits = Array.from({ length: 6 }, (_, index) => value[index] || '')
 
   const handleChange = (index, char) => {
-    // Only accept numeric digits
-    const cleaned = char.replace(/\D/g, '')
+    // Convert Bangla digits to Latin digits and strip any non-numeric characters
+    const cleaned = toLatinDigits(char).replace(/\D/g, '')
     if (!cleaned) return
 
     const lastChar = cleaned.slice(-1)
@@ -44,7 +45,7 @@ export default function OtpInput({ value = '', onChange, disabled = false, error
 
   const handlePaste = (e) => {
     e.preventDefault()
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+    const pasted = toLatinDigits(e.clipboardData.getData('text')).replace(/\D/g, '').slice(0, 6)
     if (!pasted) return
 
     onChange?.(pasted)

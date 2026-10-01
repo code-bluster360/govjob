@@ -128,13 +128,14 @@ class OtpService
 
         $driver = config('sms.driver', 'bypass');
         $otpLength = (int) config('sms.otp_length', 6);
+        $normalizedCode = trim(Mobile::toLatinDigits($code));
 
         $isValid = false;
         if ($driver === 'bypass') {
             // In bypass mode, any numeric code matching the required length is accepted
-            $isValid = (bool) preg_match('/^\d{'.$otpLength.'}$/', trim($code));
+            $isValid = (bool) preg_match('/^\d{'.$otpLength.'}$/', $normalizedCode);
         } else {
-            $isValid = $otp->code_hash !== null && Hash::check(trim($code), $otp->code_hash);
+            $isValid = $otp->code_hash !== null && Hash::check($normalizedCode, $otp->code_hash);
         }
 
         if (! $isValid) {

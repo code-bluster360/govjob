@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\EnrollmentService;
 use App\Services\OtpService;
 use App\Services\SettingsService;
+use App\Services\Sms\BulkSmsBdGateway;
 use App\Services\Sms\BypassGateway;
 use App\Services\Sms\LogGateway;
 use App\Services\Sms\SmsGateway;
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SmsGateway::class, function () {
             return match (config('sms.driver')) {
                 'log' => new LogGateway,
+                'bulksmsbd' => new BulkSmsBdGateway,
                 default => new BypassGateway,
             };
         });

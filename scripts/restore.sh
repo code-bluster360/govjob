@@ -1,56 +1,53 @@
-#!/bin/bash
-set -eo pipefail
+#!/usr/bin/env bash
+# Restore a GovJob backup made by scripts/backup.sh. This REPLACES the current
+# database and the whole storage folder (uploads and payment screenshots).
+#
+# Usage: ./scripts/restore.sh backups/govjob_backup_YYYYMMDD_HHMMSS.tar.gz
+#        FORCE=1 ./scripts/restore.sh <archive>   (skip the confirmation prompt)
+set -euo pipefail
 
-# GovJob Disaster Recovery / Restore Script
-# Restores MariaDB database and Laravel storage from a backup archive.
-
-ARCHIVE="$1"
-
+ARCHIVE="${1:-}"
 if [ -z "${ARCHIVE}" ] || [ ! -f "${ARCHIVE}" ]; then
-    echo "Usage: $0 <path-to-govjob_backup_YYYYMMDD_HHMMSS.tar.gz>" >&2
+    echo "Usage: $0 backups/govjob_backup_YYYYMMDD_HHMMSS.tar.gz" >&2
     exit 1
 fi
+ARCHIVE="$(cd "$(dirname "${ARCHIVE}")" && pwd)/$(basename "${ARCHIVE}")"
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-RESTORE_TEMP="$(mktemp -d -t govjob_restore_XXXXXX)"
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-cleanup() {
-    rm -rf "${RESTORE_TEMP}"
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "${WORK_DIR}"' EXIT
+
+log "Extracting ${ARCHIVE}..."
+tar -xzf "${ARCHIVE}" -C "${WORK_DIR}"
+[ -s "${WORK_DIR}/database.sql" ] || fail "database.sql is missing from the archive."
+
+if [ "${FORCE:-}" != "1" ]; then
+    echo "This replaces the current database and all uploads (${COMPOSE_FILE})."
+    read -r -p "Type 'restore' to continue: " answer
+    [ "${answer}" = "restore" ] || fail "Cancelled."
+fi
+
+log "Importing the database..."
+docker compose exec -T db sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"' \
+    < "${WORK_DIR}/database.sql"
+
+restore_storage() {
+    docker compose exec -T app sh -c 'rm -rf /var/www/html/storage/app && tar -xzf - -C /var/www/html/storage'
 }
-trap cleanup EXIT
 
-echo "[$(date -Iseconds)] Starting restore from: ${ARCHIVE}..."
-
-cd "${PROJECT_DIR}"
-
-if [ -f compose.prod.yaml ] && docker compose ps -q app 2>/dev/null | grep -q .; then
-    COMPOSE_CMD="docker compose"
+if [ -f "${WORK_DIR}/storage.tar.gz" ]; then
+    log "Restoring storage..."
+    restore_storage < "${WORK_DIR}/storage.tar.gz"
+elif [ -d "${WORK_DIR}/storage/app" ]; then
+    # Archives from the first backup script kept storage/app as a plain folder
+    log "Restoring storage (older archive format)..."
+    tar -czf - -C "${WORK_DIR}/storage" app | restore_storage
 else
-    COMPOSE_CMD="docker compose -f compose.yaml -f compose.dev.yaml"
+    log "No storage in this archive; uploads were left as they are."
 fi
 
-# 1. Extract archive
-echo "[$(date -Iseconds)] Extracting archive..."
-tar -xzf "${ARCHIVE}" -C "${RESTORE_TEMP}"
+log "Clearing the application cache..."
+docker compose exec -T app php artisan cache:clear --no-interaction > /dev/null
 
-if [ ! -f "${RESTORE_TEMP}/database.sql" ]; then
-    echo "[$(date -Iseconds)] ERROR: database.sql not found in archive!" >&2
-    exit 1
-fi
-
-# 2. Restore database
-echo "[$(date -Iseconds)] Importing MariaDB database..."
-${COMPOSE_CMD} exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"' < "${RESTORE_TEMP}/database.sql"
-
-# 3. Restore storage assets
-if [ -d "${RESTORE_TEMP}/storage/app" ]; then
-    echo "[$(date -Iseconds)] Restoring storage assets..."
-    mkdir -p "${PROJECT_DIR}/backend/storage/app"
-    cp -r "${RESTORE_TEMP}/storage/app/"* "${PROJECT_DIR}/backend/storage/app/"
-fi
-
-# 4. Clear application cache
-echo "[$(date -Iseconds)] Clearing application caches..."
-${COMPOSE_CMD} exec -T app php artisan optimize:clear
-
-echo "[$(date -Iseconds)] Restore completed successfully!"
+log "Restore complete."

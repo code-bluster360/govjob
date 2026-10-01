@@ -1,15 +1,24 @@
 # Production overrides: code baked into images, HTTPS on 80/443, persistent volumes.
 # Laravel settings come from backend/.env (passed as environment, never copied into images).
+# On the server, .env sets COMPOSE_FILE=compose.yaml:compose.prod.yaml (see DEPLOYMENT.md).
+
+# Rotate container logs so they can't fill the droplet's disk
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 x-php-prod: &php-prod
   build:
     target: prod
   image: ${COMPOSE_PROJECT_NAME:-govjob}-app:latest
   env_file:
-    - ./backend/.env
+    - ${BACKEND_ENV_FILE:-./backend/.env}
   volumes:
     - backend_storage:/var/www/html/storage
   restart: unless-stopped
+  logging: *logging
 
 services:
   app: *php-prod
@@ -32,9 +41,11 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     restart: unless-stopped
+    logging: *logging
 
   db:
     restart: unless-stopped
+    logging: *logging
 
 volumes:
   backend_storage:

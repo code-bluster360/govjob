@@ -1,57 +1,38 @@
-#!/bin/bash
-set -eo pipefail
+#!/usr/bin/env bash
+# GovJob backup: the MariaDB database plus Laravel storage (course banners,
+# teacher photos, syllabi and private payment screenshots) in one timestamped
+# archive under backups/. Keeps the last RETENTION_DAYS days (default 14).
+#
+# Storage is read through the app container because in production it lives in a
+# Docker volume, not in backend/storage on the host.
+#
+# Usage: ./scripts/backup.sh          (cron on the server: see DEPLOYMENT.md)
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# GovJob Automated Backup Script
-# Creates a timestamped tarball containing MariaDB SQL dump and Laravel storage (uploads & private files).
-# Enforces a 14-day retention policy.
-
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BACKUP_DIR="${PROJECT_DIR}/backups"
-TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
-ARCHIVE_NAME="govjob_backup_${TIMESTAMP}.tar.gz"
-TEMP_DIR="${BACKUP_DIR}/temp_${TIMESTAMP}"
+BACKUP_DIR="${BACKUP_DIR:-${PROJECT_DIR}/backups}"
+RETENTION_DAYS="${RETENTION_DAYS:-14}"
+ARCHIVE="${BACKUP_DIR}/govjob_backup_$(date +%Y%m%d_%H%M%S).tar.gz"
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "${WORK_DIR}"' EXIT
 
 mkdir -p "${BACKUP_DIR}"
-mkdir -p "${TEMP_DIR}"
+log "Backing up GovJob (${COMPOSE_FILE})..."
 
-echo "[$(date -Iseconds)] Starting GovJob backup..."
+log "Dumping the database..."
+docker compose exec -T db sh -c \
+    'exec mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction --quick --routines --triggers "$MARIADB_DATABASE"' \
+    > "${WORK_DIR}/database.sql"
+[ -s "${WORK_DIR}/database.sql" ] || fail "The database dump is empty."
 
-cd "${PROJECT_DIR}"
+log "Archiving storage (uploads and payment screenshots)..."
+docker compose exec -T app tar -czf - -C /var/www/html/storage app > "${WORK_DIR}/storage.tar.gz"
+[ -s "${WORK_DIR}/storage.tar.gz" ] || fail "The storage archive is empty."
 
-# Determine docker compose file arguments (dev or prod)
-if [ -f compose.prod.yaml ] && docker compose ps -q app 2>/dev/null | grep -q .; then
-    COMPOSE_CMD="docker compose"
-else
-    COMPOSE_CMD="docker compose -f compose.yaml -f compose.dev.yaml"
-fi
+tar -czf "${ARCHIVE}" -C "${WORK_DIR}" database.sql storage.tar.gz
+# Contains personal data and payment screenshots
+chmod 600 "${ARCHIVE}"
 
-# 1. Dump MariaDB database
-echo "[$(date -Iseconds)] Dumping MariaDB database..."
-${COMPOSE_CMD} exec -T db sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction --quick "$MARIADB_DATABASE"' > "${TEMP_DIR}/database.sql"
+find "${BACKUP_DIR}" -name 'govjob_backup_*.tar.gz' -type f -mtime "+${RETENTION_DAYS}" -delete
 
-if [ ! -s "${TEMP_DIR}/database.sql" ]; then
-    echo "[$(date -Iseconds)] ERROR: Database dump is empty or failed!" >&2
-    rm -rf "${TEMP_DIR}"
-    exit 1
-fi
-
-# 2. Copy storage directories (public uploads and private screenshots)
-echo "[$(date -Iseconds)] Archiving storage directory..."
-mkdir -p "${TEMP_DIR}/storage"
-if [ -d "${PROJECT_DIR}/backend/storage/app" ]; then
-    cp -r "${PROJECT_DIR}/backend/storage/app" "${TEMP_DIR}/storage/"
-fi
-
-# 3. Create compressed tarball
-echo "[$(date -Iseconds)] Compressing backup archive: ${ARCHIVE_NAME}..."
-tar -czf "${BACKUP_DIR}/${ARCHIVE_NAME}" -C "${TEMP_DIR}" database.sql storage
-
-# 4. Clean up temporary directory
-rm -rf "${TEMP_DIR}"
-
-# 5. Enforce 14-day retention
-echo "[$(date -Iseconds)] Applying 14-day retention policy..."
-find "${BACKUP_DIR}" -name "govjob_backup_*.tar.gz" -type f -mtime +14 -exec rm -f {} +
-
-BACKUP_SIZE="$(du -h "${BACKUP_DIR}/${ARCHIVE_NAME}" | cut -f1)"
-echo "[$(date -Iseconds)] Backup complete: ${BACKUP_DIR}/${ARCHIVE_NAME} (${BACKUP_SIZE})"
+log "Backup complete: ${ARCHIVE} ($(du -h "${ARCHIVE}" | cut -f1))"

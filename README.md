@@ -50,141 +50,34 @@ Run `make` to list everything. The common ones:
 
 Optional background workers (not needed yet) run as Compose profiles: `queue` and `scheduler`.
 
-## Project documents
+## Project files
 
-| File | Contents |
+| Path | Contents |
 |---|---|
-| [implementation.md](implementation.md) | Phased plan, decision log, progress |
-| [architecture.md](architecture.md) | Stack, data model, business rules, API |
-| [theme.md](theme.md) | Design system and Bangla copy glossary |
-| [claudeinstructions.md](claudeinstructions.md) | Working rules for contributors and AI assistants |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | DigitalOcean production deployment, backups and operations |
+| `assets/` | Original brand files: logo, favicon and reference course banners. The website serves its own copies from `frontend/public/brand/` |
 
-## Production Deployment & Operations
+## Production (DigitalOcean)
 
-GovJob is designed to run in production using `compose.yaml` combined with `compose.prod.yaml`. In this setup, code and optimized frontend assets are baked directly into immutable Docker images, and Caddy automatically manages TLS certificates via Let's Encrypt / ZeroSSL.
+Step-by-step guide: **[DEPLOYMENT.md](DEPLOYMENT.md)** (Droplet, DNS, server setup, first deploy, go-live checklist, backups, updates).
 
-### 1. VPS Provisioning & DNS
+In short, on the server:
 
-- **Server Specs**: Ubuntu 22.04 / 24.04 LTS VPS with at least 2 GB RAM and 20 GB SSD.
-- **Firewall (UFW)**:
-  ```bash
-  sudo ufw allow 22/tcp
-  sudo ufw allow 80/tcp
-  sudo ufw allow 443/tcp
-  sudo ufw allow 443/udp
-  sudo ufw enable
-  ```
-- **DNS**: Create an `A` record (and optionally `AAAA` record) pointing your domain (e.g., `learn.example.com`) to your VPS public IP.
-
-### 2. Environment Configuration
-
-1. Clone the repository onto the server:
-   ```bash
-   git clone <repo-url> /opt/govjob
-   cd /opt/govjob
-   ```
-2. Create production `.env` files:
-   ```bash
-   make env
-   ```
-3. Edit `.env` in the project root:
-   - Set `DOMAIN=learn.example.com` (your live domain name).
-   - Set strong random passwords for `DB_PASSWORD` and `DB_ROOT_PASSWORD`.
-4. Edit `backend/.env`:
-   - Set `APP_ENV=production`
-   - Set `APP_DEBUG=false`
-   - Set `APP_URL=https://learn.example.com`
-   - Set `SESSION_SECURE_COOKIE=true`
-   - Set initial admin credentials: `ADMIN_MOBILE=017XXXXXXXX`, `ADMIN_PASSWORD=StrongPassword123!`
-
-### 3. Deploying the Stack
-
-Build production images and start services:
 ```bash
-make prod-build
-make prod-up
+make prod-env domain=your-domain.com   # .env files: domain, random DB passwords, APP_KEY
+make deploy                            # build, migrate, start, health check (also used for updates)
+make prod-seed                         # first deploy only: admin, categories, default settings
 ```
 
-Run database migrations:
-```bash
-docker compose -f compose.yaml -f compose.prod.yaml exec -T app php artisan migrate --force
-```
+Production runs `compose.yaml` + `compose.prod.yaml`: code and the built frontend are baked into images, Caddy gets HTTPS certificates automatically, and the database and uploads live in Docker volumes. `scripts/backup.sh` (nightly cron) saves the database and all uploads; `scripts/restore.sh` puts them back.
 
-Run initial seeders (creates categories, site settings, baseline policies, and initial admin account):
-```bash
-docker compose -f compose.yaml -f compose.prod.yaml exec -T app php artisan db:seed --force
-```
-
-Check health status:
-```bash
-curl -I https://learn.example.com/up
-# Should return HTTP/2 200 OK
-```
-
----
-
-## Operating Modes: Temporary Live Demo vs. Paid Public Launch
-
-| Aspect | Temporary Live Demo | Paid Public Launch |
-|---|---|---|
-| **Purpose** | Stakeholder demonstrations, user-testing flows | Real student enrollments and commercial operation |
-| **`SMS_DRIVER`** | `bypass` | `provider` (real BD gateway) |
-| **OTP Code** | Any 6 digits accepted | Real 6-digit code delivered to handset |
-| **Admin Banner** | Visible warning alert banner on dashboard | No warning banner |
-| **Server Log** | Critical log alert on boot | Normal operational logging |
-| **Handset Ownership** | **NOT verified** — anyone entering a mobile can sign up | **Fully verified** via SMS PIN |
-| **Payment Accounts** | Demo placeholder numbers | Real verified personal bKash/Nagad/Rocket accounts |
-| **Policies** | Default baseline drafts | Reviewed legal terms, privacy, and refund policies |
-| **Backups** | Optional | Automated nightly cron with off-server copy |
-
-> [!WARNING]
-> Running in **Temporary Live Demo** mode (`SMS_DRIVER=bypass`) in production poses account takeover risks because ownership of the mobile number is not verified. Never accept real money or promise student data confidentiality while running with the bypass driver.
-
----
-
-## Backups & Disaster Recovery
-
-Backups are automated using `scripts/backup.sh`, which dumps the MariaDB database with `mariadb-dump` and archives all public uploads and private payment screenshots.
-
-### Automated Nightly Cron
-
-Install a host cron job to run nightly at 3:00 AM:
-```bash
-sudo crontab -e
-```
-Add the following line:
-```cron
-0 3 * * * cd /opt/govjob && ./scripts/backup.sh >> /var/log/govjob_backup.log 2>&1
-```
-
-- Backups are stored in `backups/govjob_backup_YYYYMMDD_HHMMSS.tar.gz`.
-- Backups older than **14 days** are automatically pruned.
-
-### Off-Server Backup Copy
-
-Configure `rclone` or `rsync` to mirror `backups/` to an external S3 bucket, Cloudflare R2, or remote storage server:
-```bash
-# Example using rclone after backup runs:
-rclone sync /opt/govjob/backups/ remote:govjob-backups-bucket/
-```
-
-### Disaster Recovery / Restore Drill
-
-To restore from a backup archive:
-```bash
-./scripts/restore.sh backups/govjob_backup_YYYYMMDD_HHMMSS.tar.gz
-```
-The script will:
-1. Extract the database SQL dump and storage contents.
-2. Import `database.sql` into MariaDB.
-3. Restore storage assets (`public` banners/photos and `private` screenshots).
-4. Clear all application caches (`php artisan optimize:clear`).
+The database seeders create only what every installation needs (first admin from `backend/.env`, core exam categories, default settings and policies, switched-off payment methods). There is no demo content: courses, teachers and videos are added in the admin panel.
 
 ---
 
 ## Security Invariants
 
 - **Facebook Secret Group URLs**: Never exposed to guests, non-enrolled students, or public catalog listings. Only visible to students with an active, approved enrollment record.
-- **Private Screenshots**: Stored on the private local disk (`storage/app/private/screenshots`), never placed under the public web root. Only accessible to staff and admin via the authenticated streaming endpoint (`/api/v1/admin/form-responses/{id}/screenshot`).
-- **Payment Uniqueness**: Enforced at the database engine level via MariaDB virtual generated columns to prevent duplicate pending submissions per student per course and duplicate transaction IDs on active submissions.
+- **Private Screenshots**: Stored on the private local disk (`storage/app/private/payments`), never placed under the public web root. Only accessible to staff and admin via the authenticated streaming endpoint (`/api/v1/admin/form-responses/{id}/screenshot`).
+- **Payment Uniqueness**: Enforced at the database engine level via MariaDB stored generated columns with unique indexes to prevent duplicate pending submissions per student per course and duplicate transaction IDs on active submissions.
 - **Admin-Only Restrictions**: Unapproving a payment, blocking a student, resetting passwords, managing staff accounts, and viewing aggregate revenue reports are strictly locked to `admin` roles (`403 Forbidden` for staff).

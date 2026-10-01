@@ -25,7 +25,6 @@
 | D14 | Staff can see individual amounts and student payment history; aggregate revenue/report export and unapproval remain admin-only | User |
 | D15 | The course create/edit form has a **ফর্ম হেডার বিবরণ** (form header description) box. Its rich-text instructions show at the top of that course's payment form | User |
 | D16 | An empty form header falls back to a default header in Settings. The course and its payment form are saved together in `CourseService` (no model observer) | Claude |
-
 | D17 | Prioritize catalog → signup → payment submission → approval → Facebook link; defer extra polish and reporting | User |
 | D18 | Student reports the amount actually sent; admin/staff verify or correct it before approval. Current price is comparison information | User |
 | D19 | Staff manually match Facebook join requests to course enrollments; website link gating alone does not enforce membership | User |
@@ -57,8 +56,8 @@ Keep the one-per-course payment form already specified, including form number, a
 - [ ] Base/dev/prod Compose for app, web and MariaDB; Vite and Adminer dev-only. Queue/scheduler optional profiles, not started by default
 - [ ] PHP image, Caddy routing, same-origin Vite proxy, environment examples and Makefile wrappers
 - [ ] Request limits: Caddy 25 MB, PHP `post_max_size=25M`, `upload_max_filesize=12M`; retain per-file limits in architecture §4.3
-- [ ] Copy logo/favicon into `frontend/public/brand/`, preserving root originals; verify clean transparent cutout before using them
-- [ ] README with Docker-only startup and common commands
+- [x] Copy logo/favicon into `frontend/public/brand/`, preserving root originals; verify clean transparent cutout before using them
+- [x] README with Docker-only startup and common commands
 
 **Accept:** fresh setup boots UI and `/up` returns 200; no root-owned generated files.
 
@@ -136,3 +135,4 @@ These are retained requirements/options, not core-phase blockers:
 |---|---|---|
 | 2026-10-01 | Planning | Initial architecture, theme and developer instructions created; per-course payment header added |
 | 2026-10-01 | Planning review | User confirmed core-first scope, actual-payment review, staff individual-payment visibility, temporary live OTP bypass and manual Facebook membership checks. Reordered implementation; clarified payment transitions, uniqueness and document inconsistencies. No application phases completed |
+| 2026-10-01 | Phase 0 (in progress) | Wrote Compose base/dev/prod (queue/scheduler as profiles), PHP-FPM image (dev/vendor/prod stages), Caddy dev/prod routing with 25 MB limit, Vite 8 + React 19 + Tailwind 4 shell with theme tokens and `lang/bn.js`, Makefile, env examples, README. Logo cutout verified; `logo-256.png` web copy added. Lint uses oxlint (current Vite template). Compose configs validated. Boot not yet verified: host user lacks Docker socket access and `make` is not installed |

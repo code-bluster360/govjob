@@ -26,6 +26,7 @@ GovJob is a Bangla-language, dark-themed LMS for Bangladeshi government-job cand
 
 | Command | Does |
 |---|---|
+| `make setup` | first run: `.env` files, images, Composer/npm dependencies, app key, migrations |
 | `make up` / `make down` | start / stop dev stack (`compose.yaml` + `compose.dev.yaml`) |
 | `make build` | rebuild images |
 | `make logs s=app` | follow logs (optionally one service) |
@@ -35,9 +36,9 @@ GovJob is a Bangla-language, dark-themed LMS for Bangladeshi government-job cand
 | `make npm c="install x"` | npm in the `vite` container |
 | `make fresh` | `migrate:fresh --seed` (incl. DemoSeeder in local) |
 | `make test` | Pest + Vitest |
-| `make pint` / `make lint` | PHP format / ESLint |
-| `make prod-build` / `make deploy` | build prod images / deploy on the server |
-| `make backup` | DB dump + storage tarball |
+| `make pint` / `make lint` | PHP format (Pint) / frontend lint (oxlint) |
+| `make prod-build` / `make prod-up` / `make prod-down` | build / start / stop the production stack |
+| `make deploy` / `make backup` | deploy on the server / DB dump + storage tarball (added in Phase 4) |
 
 Dev URLs: app **http://localhost:5173** (Vite, proxies API) · API direct **http://localhost:8080** · Adminer **http://localhost:8081**.
 Dev logins come from `backend/.env` (`ADMIN_MOBILE` / `ADMIN_PASSWORD`). DemoSeeder students use password `password`. OTP: **any 6 digits** while `SMS_DRIVER=bypass`.
@@ -92,6 +93,6 @@ Generated files must not be root-owned: containers run with the host `UID`/`GID`
 
 - Sanctum SPA auth needs `GET /sanctum/csrf-cookie` before login/register, and the SPA and API must share an origin (Vite proxy in dev, Caddy in prod). If you get a 419, that's CSRF; a 401 right after login usually means a `SANCTUM_STATEFUL_DOMAINS` / `SESSION_DOMAIN` mismatch.
 - Multipart updates: browsers can't send files with `PUT`, so use `POST` + `_method=PUT`.
-- MariaDB has no partial unique indexes. The trx-ID uniqueness (pending/approved only) is enforced in `EnrollmentService`/checkout with a locked query.
+- MariaDB has no partial unique indexes. Trx-ID uniqueness (pending/approved only) and one-pending-per-course use nullable generated columns with unique indexes (architecture §5.1). Convert duplicate-key errors into 422 validation errors.
 - The CSV export needs a UTF-8 BOM so Excel shows Bangla correctly.
 - `SMS_DRIVER=bypass` accepts any OTP. That is intended for now (decision D5). Don't "fix" it. Production shows a warning banner until a real driver is configured. Bypass is authorized for a temporary live demo only; paid public launch requires real SMS.

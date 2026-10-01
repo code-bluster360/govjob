@@ -20,7 +20,8 @@
 
 | File | What it is | Use it for |
 |---|---|---|
-| `logo.png` (white on transparent; cutout cleanup still required) | Primary logo mark | Navbar, footer, auth pages, admin sidebar. White mark, so dark backgrounds only |
+| `logo.png` (1254², white on transparent, 500 KB) | Primary logo mark (original) | Source for derived web copies. Cutout verified 2026-10-01: the mark is opaque (mean alpha 253) and the only background residue is an invisible alpha ≤ 2/255 haze |
+| `logo-256.png` (256², derived, 31 KB) | Web copy of the mark, haze removed | Navbar, footer, auth pages, admin sidebar. White mark, so dark backgrounds only. Regenerate from `logo.png` if the logo changes |
 | `Govjob_logo.jpg` (932², white mark on dark green) | Square brand tile | Open Graph/social share image, `apple-touch-icon` (180²), PWA icons (192², 512²) |
 | `favicon.ico` (16–256 px) | Favicon | `<link rel="icon">` |
 | `course1.jpeg`, `course2.jpeg` (1600×901) | Reference course banners (green and blue variants) | Define the **16:9 course banner format** and demo seed data |
@@ -170,7 +171,7 @@ All formatting goes through `frontend/src/lib/format.js`. No inline `toLocaleStr
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 - Sticky, `glass` background, 1px bottom border `--color-line`, height 68px (60px mobile).
-- **Left:** `logo.png` (36px) + wordmark "Gov**Job**".
+- **Left:** `logo-256.png` (36px) + wordmark "Gov**Job**".
 - **Right:** menu → সকল কোর্স (`/courses`), ফ্রি ক্লাস (`/free-classes`), আমার কোর্স (`/my-courses`, which asks for login if needed). The last item is the auth slot:
 
 | Viewer | Auth slot |

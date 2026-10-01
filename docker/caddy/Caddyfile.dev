@@ -1,0 +1,31 @@
+# Development: Laravel only, on http://localhost:8080.
+# The React app runs on Vite (http://localhost:5173), which proxies Laravel paths here.
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	request_body {
+		max_size 25MB
+	}
+	encode zstd gzip
+
+	# Public uploads (storage/app/public)
+	handle_path /storage/* {
+		root * /srv/storage/app/public
+		file_server
+	}
+
+	# Everything else goes to Laravel's front controller. Caddy passes the
+	# original URI as REQUEST_URI, so Laravel routing sees the real path.
+	handle {
+		root * /var/www/html/public
+		rewrite * /index.php
+		reverse_proxy app:9000 {
+			transport fastcgi {
+				split .php
+			}
+		}
+	}
+}

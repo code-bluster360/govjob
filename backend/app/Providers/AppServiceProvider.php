@@ -74,9 +74,17 @@ class AppServiceProvider extends ServiceProvider
         // Registration limit: 10 per hour per IP
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
 
-        // Payment submission limit: 5 per hour per user (architecture §10)
+        // Payment submission limit: scoped per course so a student can buy multiple courses
         RateLimiter::for('payments.submit', function (Request $request) {
-            return Limit::perHour(5)->by($request->user()?->id ?? $request->ip());
+            $userOrIp = $request->user()?->id ?? $request->ip();
+            $slug = (string) $request->route('slug');
+
+            return [
+                // Per-course limit: allow up to 10 submissions per minute per course
+                Limit::perMinute(10)->by('payments:'.$slug.':'.$userOrIp),
+                // Abuse protection: allow up to 30 submissions per hour across all courses
+                Limit::perHour(30)->by('payments:all:'.$userOrIp),
+            ];
         });
     }
 }

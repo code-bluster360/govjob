@@ -246,3 +246,41 @@ it('allows student to update profile and password', function () {
     $pwdResponse->assertOk();
     expect(Hash::check('newpassword123', $student->fresh()->password))->toBeTrue();
 });
+
+it('allows a student to submit payments for multiple different courses without being throttled', function () {
+    $course1 = Course::factory()->create(['price' => 1500]);
+    $course2 = Course::factory()->create(['price' => 2000]);
+
+    $method = PaymentMethod::factory()->create([
+        'account_number' => '01811000000',
+        'is_active' => true,
+    ]);
+
+    $student = User::factory()->create(['role' => UserRole::Student]);
+
+    // First course payment
+    $screenshot1 = UploadedFile::fake()->image('proof1.jpg', 600, 800)->size(500);
+    $response1 = $this->actingAs($student)->postJson("/api/v1/courses/{$course1->slug}/payments", [
+        'name' => 'তানভীর আহমেদ',
+        'payment_method_id' => $method->id,
+        'sender_number' => '01712345678',
+        'transaction_id' => 'TXN_COURSE_ONE',
+        'amount' => 1500,
+        'screenshot' => $screenshot1,
+    ]);
+    $response1->assertCreated();
+
+    // Second course payment by the same student
+    $screenshot2 = UploadedFile::fake()->image('proof2.jpg', 600, 800)->size(500);
+    $response2 = $this->actingAs($student)->postJson("/api/v1/courses/{$course2->slug}/payments", [
+        'name' => 'তানভীর আহমেদ',
+        'payment_method_id' => $method->id,
+        'sender_number' => '01712345678',
+        'transaction_id' => 'TXN_COURSE_TWO',
+        'amount' => 2000,
+        'screenshot' => $screenshot2,
+    ]);
+    $response2->assertCreated();
+
+    expect(FormResponse::where('user_id', $student->id)->count())->toBe(2);
+});

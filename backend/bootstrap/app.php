@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust Caddy / Vite reverse proxies
+        $middleware->trustProxies(at: '*');
+
         // Sanctum SPA mode: session cookies + CSRF for requests from the SPA origin
         $middleware->statefulApi();
 

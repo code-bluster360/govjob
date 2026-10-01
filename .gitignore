@@ -1,7 +1,14 @@
-# Secrets and generated files
+# Secrets: never commit real environment files
 .env
 .env.*
 !.env.example
+
+# Dependencies and build output
 node_modules/
-vendor/
+frontend/dist/
+
+# Local backups, editor and OS files
 /backups/
+.idea/
+.vscode/
+.DS_Store

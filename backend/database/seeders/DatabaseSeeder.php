@@ -10,7 +10,10 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database. Every seeder is idempotent.
+     * Seed the baseline every installation needs (first admin, core categories,
+     * default settings and policies, inactive payment-method placeholders).
+     * No demo content: courses, teachers and videos are created by the admin.
+     * Every seeder is idempotent.
      */
     public function run(): void
     {
@@ -20,10 +23,5 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             PaymentMethodSeeder::class,
         ]);
-
-        // Demo teacher, courses and users for local development only
-        if (app()->environment('local')) {
-            $this->call(DemoSeeder::class);
-        }
     }
 }

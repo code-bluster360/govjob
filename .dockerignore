@@ -6,11 +6,8 @@
 !**/.env.example
 backups
 
-# Root originals of the brand images (the web copies live in frontend/public/brand)
-*.jpeg
-*.jpg
-*.png
-*.ico
+# Original brand images (the web copies live in frontend/public/brand)
+assets
 
 # Laravel local state
 backend/vendor

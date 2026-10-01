@@ -1,0 +1,7 @@
+# Secrets and generated files
+.env
+.env.*
+!.env.example
+node_modules/
+vendor/
+/backups/

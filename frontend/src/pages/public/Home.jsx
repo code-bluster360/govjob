@@ -84,7 +84,7 @@ export default function Home() {
                 {t('home.exploreCourses')}
               </Button>
             </Link>
-            <Link to="/courses?free=1" className="w-full sm:w-auto">
+            <Link to="/free-classes" className="w-full sm:w-auto">
               <Button variant="secondary" size="lg" className="w-full sm:w-auto font-semibold px-6">
                 {t('home.watchFree')}
               </Button>

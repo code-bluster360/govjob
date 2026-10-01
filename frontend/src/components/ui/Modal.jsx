@@ -24,9 +24,12 @@ export default function Modal({ open, onClose, title, footer, size = 'md', child
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose?.()
+      }}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        onClose?.()
       }}
       className={`m-auto w-[calc(100%-2rem)] ${sizeClass} rounded-[20px] border border-line bg-surface p-0 text-fg shadow-card backdrop:bg-black/70 backdrop:backdrop-blur-sm`}
     >

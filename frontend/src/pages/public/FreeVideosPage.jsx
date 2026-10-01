@@ -125,8 +125,17 @@ export default function FreeVideosPage() {
           {videos.map((vid) => (
             <Card
               key={vid.id}
-              className="group cursor-pointer overflow-hidden transition-all hover:border-primary-500/50 hover:shadow-lg"
+              role="button"
+              tabIndex={0}
+              aria-label={vid.title}
+              className="group cursor-pointer !p-0 overflow-hidden transition-all hover:border-primary-500/50 hover:shadow-lg hover:shadow-primary-950/20 focus:outline-none focus:ring-2 focus:ring-primary-500"
               onClick={() => setActiveVideo(vid)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setActiveVideo(vid)
+                }
+              }}
             >
               {/* Thumbnail with Play Button */}
               <div className="relative aspect-video w-full overflow-hidden bg-black">

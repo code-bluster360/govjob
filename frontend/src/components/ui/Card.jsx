@@ -1,10 +1,11 @@
 /** Surface card (theme.md §4: 16px radius). Optional numbered/plain header. */
-export default function Card({ title, description, number, actions, id, className = '', children }) {
+export default function Card({ title, description, number, actions, id, className = '', children, ...rest }) {
   return (
     <section
       id={id}
       aria-labelledby={title && id ? `${id}-title` : undefined}
       className={`rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6 ${className}`}
+      {...rest}
     >
       {(title || actions) && (
         <header className="mb-5 flex flex-wrap items-start justify-between gap-3">

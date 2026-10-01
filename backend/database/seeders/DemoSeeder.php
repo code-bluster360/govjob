@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\FreeVideo;
 use App\Models\PaymentMethod;
 use App\Models\Teacher;
 use App\Models\User;
@@ -144,6 +145,33 @@ class DemoSeeder extends Seeder
             Enrollment::query()->firstOrCreate(
                 ['user_id' => $student->id, 'course_id' => $course->id],
                 ['source' => EnrollmentSource::Manual, 'paid_amount' => 3600, 'enrolled_at' => now(), 'note' => 'ডেমো'],
+            );
+        }
+
+        // Demo free YouTube classes
+        $bcs = Category::query()->where('slug', 'bcs')->first();
+        if ($bcs) {
+            FreeVideo::query()->firstOrCreate(
+                ['youtube_id' => 'dQw4w9WgXcQ'],
+                [
+                    'title' => 'বিসিএস গণিত শর্টকাট টেকনিক ও প্রস্তুতি গাইডলাইন',
+                    'category_id' => $bcs->id,
+                    'description' => 'বিসিএস প্রিলিমিনারি গণিত অংশের প্রস্তুতি কৌশল ও শর্টকাট নিয়ম।',
+                    'sort_order' => 1,
+                    'is_published' => true,
+                    'published_at' => now(),
+                ],
+            );
+            FreeVideo::query()->firstOrCreate(
+                ['youtube_id' => 'kJQP7kiw5Fk'],
+                [
+                    'title' => 'মানসিক দক্ষতা: সমস্যা সমাধানের সেরা পদ্ধতি',
+                    'category_id' => $bcs->id,
+                    'description' => 'মানসিক দক্ষতা অংশের বিভিন্ন জটিল সমস্যা সহজে সমাধানের কৌশল।',
+                    'sort_order' => 2,
+                    'is_published' => true,
+                    'published_at' => now(),
+                ],
             );
         }
     }

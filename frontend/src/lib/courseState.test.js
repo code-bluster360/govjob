@@ -64,4 +64,23 @@ describe('getCourseCtaState', () => {
     const studentState = getCourseCtaState(freeCourse, studentUser, new Date('2026-10-15T00:00:00+06:00'))
     expect(studentState.type).toBe(CTA_STATES.FREE_ENROLL)
   })
+
+  it('identifies pending review and payment rejected states', () => {
+    const pendingCourse = {
+      ...baseCourse,
+      viewer: { response: { status: 'pending', transaction_id: 'TXN1' } },
+    }
+    const pendingState = getCourseCtaState(pendingCourse, studentUser)
+    expect(pendingState.type).toBe(CTA_STATES.PENDING_REVIEW)
+    expect(pendingState.response.transaction_id).toBe('TXN1')
+
+    const rejectedCourse = {
+      ...baseCourse,
+      viewer: { response: { status: 'rejected', rejection_reason: 'Invalid Trx' } },
+    }
+    const rejectedState = getCourseCtaState(rejectedCourse, studentUser)
+    expect(rejectedState.type).toBe(CTA_STATES.PAYMENT_REJECTED)
+    expect(rejectedState.checkoutUrl).toBe('/courses/math-course/checkout')
+  })
 })
+

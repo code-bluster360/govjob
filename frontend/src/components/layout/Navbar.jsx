@@ -45,7 +45,7 @@ export default function Navbar() {
           <NavLink to="/courses" className={navLinkClass}>
             {t('nav.allCourses')}
           </NavLink>
-          <NavLink to="/courses?free=1" className={navLinkClass}>
+          <NavLink to="/free-classes" className={navLinkClass}>
             {t('nav.freeClasses')}
           </NavLink>
           <NavLink to={user ? '/my-courses' : '/login?next=/my-courses'} className={navLinkClass}>
@@ -106,6 +106,22 @@ export default function Navbar() {
                       <User className="size-4" aria-hidden="true" />
                       {t('nav.myCourses')}
                     </Link>
+                    <Link
+                      to="/my-payments"
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg"
+                    >
+                      <User className="size-4" aria-hidden="true" />
+                      {t('student.myPaymentsTitle')}
+                    </Link>
+                    <Link
+                      to="/profile"
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg"
+                    >
+                      <User className="size-4" aria-hidden="true" />
+                      {t('nav.profile')}
+                    </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -140,7 +156,7 @@ export default function Navbar() {
             <NavLink to="/courses" onClick={() => setMobileMenuOpen(false)} className={mobileLinkClass}>
               {t('nav.allCourses')}
             </NavLink>
-            <NavLink to="/courses?free=1" onClick={() => setMobileMenuOpen(false)} className={mobileLinkClass}>
+            <NavLink to="/free-classes" onClick={() => setMobileMenuOpen(false)} className={mobileLinkClass}>
               {t('nav.freeClasses')}
             </NavLink>
             <NavLink
@@ -150,6 +166,16 @@ export default function Navbar() {
             >
               {t('nav.myCourses')}
             </NavLink>
+            {user && (
+              <>
+                <NavLink to="/my-payments" onClick={() => setMobileMenuOpen(false)} className={mobileLinkClass}>
+                  {t('student.myPaymentsTitle')}
+                </NavLink>
+                <NavLink to="/profile" onClick={() => setMobileMenuOpen(false)} className={mobileLinkClass}>
+                  {t('nav.profile')}
+                </NavLink>
+              </>
+            )}
           </nav>
 
           <div className="mt-4 border-t border-line pt-4">

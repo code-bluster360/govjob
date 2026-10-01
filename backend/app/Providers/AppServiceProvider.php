@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\EnrollmentService;
 use App\Services\OtpService;
 use App\Services\SettingsService;
 use App\Services\Sms\BypassGateway;
@@ -32,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(OtpService::class);
+        $this->app->singleton(EnrollmentService::class);
     }
 
     /**
@@ -71,5 +73,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Registration limit: 10 per hour per IP
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
+
+        // Payment submission limit: 5 per hour per user (architecture §10)
+        RateLimiter::for('payments.submit', function (Request $request) {
+            return Limit::perHour(5)->by($request->user()?->id ?? $request->ip());
+        });
     }
 }

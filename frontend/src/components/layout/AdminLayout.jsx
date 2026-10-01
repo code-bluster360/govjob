@@ -1,4 +1,20 @@
-import { BookOpen, ExternalLink, FolderTree, GraduationCap, LayoutDashboard, LogOut, Menu, Settings, X } from 'lucide-react'
+import {
+  BadgeDollarSign,
+  BookOpen,
+  ExternalLink,
+  FileCheck2,
+  FolderTree,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Settings,
+  Shield,
+  UserCheck,
+  Users,
+  Video,
+  X,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -9,12 +25,18 @@ import { errorMessage } from '../../lib/errors.js'
 import Button from '../ui/Button.jsx'
 import { BrandLink } from './Brand.jsx'
 
-// Items a role can't use are hidden, not disabled (theme.md §5.9). Later phases add more.
+// Items a role can't use are hidden, not disabled (theme.md §5.9).
 const NAV = [
-  { to: '/admin', end: true, label: 'admin.nav.dashboard', icon: LayoutDashboard, roles: ['admin'] },
+  { to: '/admin', end: true, label: 'admin.nav.dashboard', icon: LayoutDashboard, roles: ['admin', 'staff'] },
+  { to: '/admin/form-responses', label: 'admin.nav.formResponses', icon: FileCheck2, roles: ['admin', 'staff'] },
+  { to: '/admin/enrollments', label: 'admin.nav.enrollments', icon: Users, roles: ['admin', 'staff'] },
+  { to: '/admin/students', label: 'admin.nav.students', icon: UserCheck, roles: ['admin', 'staff'] },
+  { to: '/admin/reports', label: 'admin.nav.reports', icon: BadgeDollarSign, roles: ['admin'] },
+  { to: '/admin/staff', label: 'admin.nav.staff', icon: Shield, roles: ['admin'] },
   { to: '/admin/courses', label: 'admin.nav.courses', icon: BookOpen, roles: ['admin'] },
   { to: '/admin/categories', label: 'admin.nav.categories', icon: FolderTree, roles: ['admin'] },
   { to: '/admin/teachers', label: 'admin.nav.teachers', icon: GraduationCap, roles: ['admin'] },
+  { to: '/admin/free-videos', label: 'admin.nav.freeVideos', icon: Video, roles: ['admin'] },
   { to: '/admin/settings', label: 'admin.nav.settings', icon: Settings, roles: ['admin'] },
 ]
 

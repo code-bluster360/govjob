@@ -21,6 +21,8 @@ export function formatMoney(amount, { latin = false } = {}) {
   return latin ? `৳ ${formatNumber(amount, { latin })}` : `৳${formatNumber(amount)}`
 }
 
+export const formatTaka = formatMoney
+
 /** "১৫ নভেম্বর, ২০২৬" (or Latin digits), optionally with the time. */
 export function formatDate(value, { latin = false, withTime = false } = {}) {
   if (!value) return ''

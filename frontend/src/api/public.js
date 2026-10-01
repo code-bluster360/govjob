@@ -19,3 +19,9 @@ export async function fetchCourse(slug) {
   const { data } = await api.get(`/courses/${slug}`)
   return data
 }
+
+export async function fetchFreeVideos(params = {}) {
+  const { data } = await api.get('/free-videos', { params })
+  return data
+}
+

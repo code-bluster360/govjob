@@ -11,11 +11,13 @@ import {
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchCourse } from '../../api/public.js'
+import { enrollFree } from '../../api/student.js'
 import { FEATURE_ICON_COMPONENTS } from '../../components/course/featureIcons.js'
 import Avatar from '../../components/ui/Avatar.jsx'
 import Badge from '../../components/ui/Badge.jsx'
 import Button, { ButtonLink } from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import { toast } from '../../components/ui/Toaster.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { t } from '../../lang/bn.js'
 import { CTA_STATES, getCourseCtaState } from '../../lib/courseState.js'
@@ -25,8 +27,9 @@ export default function CourseDetail() {
   const { slug } = useParams()
   const { user } = useAuth()
   const [copiedToast, setCopiedToast] = useState(false)
+  const [enrollingFree, setEnrollingFree] = useState(false)
 
-  const { data: course, isLoading, isError } = useQuery({
+  const { data: course, isLoading, isError, refetch } = useQuery({
     queryKey: ['course', slug],
     queryFn: () => fetchCourse(slug),
   })
@@ -74,6 +77,19 @@ export default function CourseDetail() {
       navigator.clipboard.writeText(window.location.href)
       setCopiedToast(true)
       setTimeout(() => setCopiedToast(false), 2000)
+    }
+  }
+
+  const handleFreeEnroll = async () => {
+    setEnrollingFree(true)
+    try {
+      await enrollFree(slug)
+      toast.success('আপনি সফলভাবে ফ্রি কোর্সে ভর্তি হয়েছেন!')
+      refetch()
+    } catch (err) {
+      toast.error(err.response?.data?.message ?? t('errors.generic'))
+    } finally {
+      setEnrollingFree(false)
     }
   }
 
@@ -388,6 +404,28 @@ export default function CourseDetail() {
                   </div>
                 )}
 
+                {ctaState?.type === CTA_STATES.PENDING_REVIEW && (
+                  <div className="space-y-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-center">
+                    <div className="text-sm font-semibold text-warning">আপনার পেমেন্ট আবেদনটি পর্যালোচনাধীন আছে</div>
+                    <p className="text-xs text-fg-muted">তথ্য যাচাই ও অনুমোদনের পর আপনি কোর্সের ফেসবুক গ্রুপে যুক্ত হতে পারবেন।</p>
+                    <ButtonLink to="/my-payments" variant="secondary" size="sm" className="w-full">
+                      আবেদনের অবস্থা দেখুন
+                    </ButtonLink>
+                  </div>
+                )}
+
+                {ctaState?.type === CTA_STATES.PAYMENT_REJECTED && (
+                  <div className="space-y-3 rounded-xl border border-danger/30 bg-danger/10 p-4 text-center">
+                    <div className="text-sm font-semibold text-danger">পূর্ববর্তী পেমেন্ট আবেদনটি প্রত্যাখ্যাত হয়েছে</div>
+                    {ctaState.response?.rejection_reason && (
+                      <p className="text-xs text-danger/80">কারণ: {ctaState.response.rejection_reason}</p>
+                    )}
+                    <ButtonLink to={ctaState.checkoutUrl} variant="gradient" size="lg" className="w-full font-bold">
+                      আবার পেমেন্ট করুন
+                    </ButtonLink>
+                  </div>
+                )}
+
                 {ctaState?.type === CTA_STATES.NOT_OPEN && (
                   <Button variant="secondary" size="lg" className="w-full" disabled>
                     {t('courseDetail.enrollmentStarts', { date: formatDate(ctaState.startsAt) })}
@@ -401,8 +439,14 @@ export default function CourseDetail() {
                 )}
 
                 {ctaState?.type === CTA_STATES.FREE_ENROLL && (
-                  <Button variant="primary" size="lg" className="w-full">
-                    {t('courseDetail.freeEnroll')}
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="w-full"
+                    onClick={handleFreeEnroll}
+                    disabled={enrollingFree}
+                  >
+                    {enrollingFree ? t('common.loading') : t('courseDetail.freeEnroll')}
                   </Button>
                 )}
 
@@ -480,9 +524,19 @@ export default function CourseDetail() {
               <ButtonLink to={ctaState.checkoutUrl} variant="gradient" size="md" className="w-full font-bold">
                 {t('courseDetail.buyCourse')}
               </ButtonLink>
-            ) : ctaState?.type === CTA_STATES.GUEST_FREE || ctaState?.type === CTA_STATES.FREE_ENROLL ? (
+            ) : ctaState?.type === CTA_STATES.FREE_ENROLL ? (
+              <Button
+                variant="primary"
+                size="md"
+                className="w-full font-bold"
+                onClick={handleFreeEnroll}
+                disabled={enrollingFree}
+              >
+                {enrollingFree ? t('common.loading') : t('courseDetail.freeEnroll')}
+              </Button>
+            ) : ctaState?.type === CTA_STATES.GUEST_FREE ? (
               <ButtonLink
-                to={ctaState.nextUrl || '#'}
+                to={ctaState.nextUrl}
                 variant="primary"
                 size="md"
                 className="w-full font-bold"

@@ -1,5 +1,7 @@
-import { Toaster as Sonner } from 'sonner'
+import { Toaster as Sonner, toast } from 'sonner'
 import { useMediaQuery } from '../../hooks/useMediaQuery.js'
+
+export { toast }
 
 /** Toasts: bottom-center on phones, top-right on desktop (theme.md §5.11). */
 export default function Toaster() {

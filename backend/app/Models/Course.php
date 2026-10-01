@@ -89,6 +89,16 @@ class Course extends Model
         return new CoursePricing($this);
     }
 
+    public function isPublished(): bool
+    {
+        return $this->status === CourseStatus::Published;
+    }
+
+    public function isFree(): bool
+    {
+        return $this->price === 0;
+    }
+
     public function isEnrolled(?User $user): bool
     {
         return $user !== null && $this->enrollments()->where('user_id', $user->id)->exists();

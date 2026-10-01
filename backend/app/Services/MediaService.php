@@ -70,6 +70,29 @@ class MediaService
         return $path;
     }
 
+    /**
+     * Stores a private payment screenshot under payments/{Y}/{m}/{uuid}.{ext} (architecture §9).
+     */
+    public function storePaymentScreenshot(UploadedFile $file): string
+    {
+        $year = now()->format('Y');
+        $month = now()->format('m');
+        $extension = $file->getClientOriginalExtension() ?: 'jpg';
+        $path = "payments/{$year}/{$month}/".Str::uuid().".{$extension}";
+
+        Storage::disk('local')->put($path, $file->getContent());
+
+        return $path;
+    }
+
+    public function deletePrivate(?string ...$paths): void
+    {
+        $files = array_filter($paths);
+        if ($files !== []) {
+            Storage::disk('local')->delete($files);
+        }
+    }
+
     /** Deletes public files. A banner path also removes its card variant. */
     public function deletePublic(?string ...$paths): void
     {

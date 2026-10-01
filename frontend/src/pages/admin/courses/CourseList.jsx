@@ -109,7 +109,7 @@ export default function CourseList() {
         </EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+          <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
             <table className="w-full min-w-[680px] text-left">
               <thead className="bg-surface-2 text-sm whitespace-nowrap text-fg-2">
                 <tr>

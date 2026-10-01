@@ -1,0 +1,63 @@
+# Shared service definitions. Always combine with an override via the Makefile:
+#   dev:  docker compose -f compose.yaml -f compose.dev.yaml ...
+#   prod: docker compose -f compose.yaml -f compose.prod.yaml ...
+name: ${COMPOSE_PROJECT_NAME:-govjob}
+
+x-php: &php
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile
+  environment:
+    DB_CONNECTION: mariadb
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_DATABASE: ${DB_DATABASE:?set DB_DATABASE in .env}
+    DB_USERNAME: ${DB_USERNAME:?set DB_USERNAME in .env}
+    DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  # Laravel API (PHP-FPM, reached by Caddy over FastCGI on app:9000)
+  app: *php
+
+  # Caddy: serves the SPA and forwards Laravel paths to app
+  web:
+    depends_on:
+      - app
+
+  db:
+    image: mariadb:11.4
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+06:00
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Optional workers, not started by default. Enable with `--profile queue` /
+  # `--profile scheduler` once asynchronous jobs or scheduled tasks exist.
+  queue:
+    <<: *php
+    profiles: [queue]
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
+
+  scheduler:
+    <<: *php
+    profiles: [scheduler]
+    command: ["php", "artisan", "schedule:work"]
+
+volumes:
+  db_data:

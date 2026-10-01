@@ -1,0 +1,27 @@
+# Keep images small and free of secrets/local state.
+.git
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+backups
+
+# Root originals of the brand images (the web copies live in frontend/public/brand)
+*.jpeg
+*.jpg
+*.png
+*.ico
+
+# Laravel local state
+backend/vendor
+backend/bootstrap/cache/*.php
+backend/storage/logs/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+backend/storage/app/public/*
+backend/storage/app/private/*
+
+# Frontend build output (rebuilt inside the image)
+frontend/dist

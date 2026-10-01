@@ -1,0 +1,101 @@
+/* Design tokens: source of truth is theme.md §2 and §9. Dark theme only. */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Bangla", "Hind Siliguri", ui-sans-serif, sans-serif;
+
+  --color-bg: #070D12;
+  --color-surface: #0D1620;
+  --color-surface-2: #13202C;
+  --color-surface-3: #1A2A38;
+  --color-line: #223344;
+  --color-line-strong: #52687D;
+  --color-fg: #E8EEF4;
+  --color-fg-2: #A9B8C6;
+  --color-fg-muted: #8193A6;
+  --color-ink: #03140A;
+
+  --color-primary-300: #6EE7A0;
+  --color-primary-400: #34D27A;
+  --color-primary-500: #16B364;
+  --color-primary-600: #0D8446;
+  --color-primary-700: #0A6B39;
+  --color-primary-900: #05301A;
+  --color-primary-950: #031A0E;
+
+  --color-secondary-300: #8CC4FF;
+  --color-secondary-400: #4DA3FF;
+  --color-secondary-500: #2B7FE6;
+  --color-secondary-600: #1A5FC8;
+  --color-secondary-700: #134A9E;
+  --color-secondary-900: #071F45;
+  --color-secondary-950: #04122A;
+
+  --color-accent-400: #FFD24D;
+  --color-accent-500: #FFC21A;
+
+  --color-success: #34D27A;
+  --color-warning: #F5A524;
+  --color-danger: #F26464;
+  --color-danger-600: #C92A2A;
+  --color-info: #4DA3FF;
+
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .35);
+  --shadow-glow-green: 0 0 0 1px rgb(22 179 100 / .25), 0 8px 32px rgb(22 179 100 / .15);
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-bg text-fg font-sans antialiased; line-height: 1.75; }
+  h1, h2, h3, h4 { @apply font-display; line-height: 1.6; }
+  :focus-visible { outline: 2px solid var(--color-secondary-400); outline-offset: 2px; }
+}
+
+@utility bg-brand-gradient { background-image: linear-gradient(135deg, #0D8446 0%, #1A5FC8 100%); }
+@utility glass { background-color: rgb(13 22 32 / .85); backdrop-filter: blur(12px); }
+
+/* Two soft brand glows on the page background (theme.md §2.3 hero-glow) */
+@utility bg-hero-glow {
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(48rem 28rem at 0% 0%, rgb(22 179 100 / .18), transparent 70%),
+    radial-gradient(48rem 28rem at 100% 0%, rgb(43 127 230 / .18), transparent 70%);
+}
+
+/* Rich text from the admin editor: course description, form header, policies (theme.md §5.12) */
+@layer components {
+  .prose-govjob { color: var(--color-fg); line-height: 1.75; }
+  .prose-govjob > * + * { margin-top: 0.75em; }
+  .prose-govjob strong, .prose-govjob b { font-weight: 600; }
+  .prose-govjob h2 { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; line-height: 1.6; }
+  .prose-govjob h3 { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; line-height: 1.6; }
+  .prose-govjob ul { list-style: disc; padding-left: 1.25em; }
+  .prose-govjob ol { list-style: decimal; padding-left: 1.25em; }
+  .prose-govjob li + li { margin-top: 4px; }
+  .prose-govjob a { color: var(--color-primary-400); text-decoration: underline; }
+  .prose-govjob blockquote { border-left: 3px solid var(--color-line-strong); padding-left: 1em; color: var(--color-fg-2); }
+}
+
+/* Plyr Player GovJob Theme (theme.md dark green & blue) */
+:root {
+  --plyr-color-main: var(--color-primary-500, #16B364);
+  --plyr-video-background: #000000;
+  --plyr-video-controls-background: linear-gradient(rgba(0, 0, 0, 0), rgba(7, 13, 18, 0.9));
+  --plyr-video-control-color: var(--color-fg, #E8EEF4);
+  --plyr-video-control-color-hover: var(--color-primary-400, #34D27A);
+  --plyr-menu-background: var(--color-surface, #0D1620);
+  --plyr-menu-color: var(--color-fg, #E8EEF4);
+  --plyr-menu-border-color: var(--color-line, #223344);
+  --plyr-tooltip-background: var(--color-surface-2, #13202C);
+  --plyr-tooltip-color: var(--color-fg, #E8EEF4);
+  --plyr-control-radius: 8px;
+}
+
+.plyr--video {
+  border-radius: 12px;
+  overflow: hidden;
+}
+

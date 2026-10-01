@@ -35,6 +35,12 @@ class PaymentMethod extends Model
         return Attribute::get(fn () => $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null);
     }
 
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where('is_active', true);
+    }
+
     /** Active and configured with a receiving number: usable at checkout. */
     #[Scope]
     protected function usable(Builder $query): void

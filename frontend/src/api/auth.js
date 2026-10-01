@@ -15,3 +15,31 @@ export async function login({ mobile, password, remember }) {
 export async function logout() {
   await api.post('/auth/logout')
 }
+
+export async function sendOtp({ mobile, purpose }) {
+  await ensureCsrfCookie()
+  const { data } = await api.post('/auth/otp/send', { mobile, purpose })
+  return data
+}
+
+export async function verifyOtp({ mobile, code, purpose }) {
+  await ensureCsrfCookie()
+  const { data } = await api.post('/auth/otp/verify', { mobile, code, purpose })
+  return data
+}
+
+export async function registerUser(payload) {
+  await ensureCsrfCookie()
+  const { data } = await api.post('/auth/register', payload)
+  return data.user
+}
+
+export async function resetPassword({ verification_token, password, password_confirmation }) {
+  await ensureCsrfCookie()
+  const { data } = await api.post('/auth/password/reset', {
+    verification_token,
+    password,
+    password_confirmation,
+  })
+  return data.user
+}

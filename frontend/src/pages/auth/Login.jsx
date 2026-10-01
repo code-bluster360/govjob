@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { CircleAlert, Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import AuthLayout from '../../components/layout/AuthLayout.jsx'
 import { FullPageLoader } from '../../components/layout/Brand.jsx'
@@ -111,12 +111,24 @@ export default function Login() {
           </div>
         </Field>
 
-        <Checkbox id="remember" label={t('auth.remember')} {...register('remember')} />
+        <div className="flex items-center justify-between">
+          <Checkbox id="remember" label={t('auth.remember')} {...register('remember')} />
+          <Link to="/forgot-password" className="text-xs text-secondary-400 hover:underline">
+            {t('auth.forgotLink')}
+          </Link>
+        </div>
 
         <Button type="submit" variant="gradient" size="lg" className="w-full" loading={mutation.isPending}>
           {mutation.isPending ? t('auth.submitting') : t('auth.submit')}
         </Button>
       </form>
+
+      <div className="mt-6 border-t border-line/60 pt-4 text-center text-sm text-fg-muted">
+        <span>{t('auth.noAccount')} </span>
+        <Link to={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="font-semibold text-secondary-400 hover:underline">
+          {t('auth.signupLink')}
+        </Link>
+      </div>
     </AuthLayout>
   )
 }

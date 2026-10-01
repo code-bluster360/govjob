@@ -1,12 +1,12 @@
 import { createBrowserRouter, Outlet } from 'react-router'
 import { FullPageLoader } from './components/layout/Brand.jsx'
+import PublicLayout from './components/layout/PublicLayout.jsx'
 import RequireRole from './components/layout/RequireRole.jsx'
 import Login from './pages/auth/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
-import ComingSoon from './pages/public/ComingSoon.jsx'
 import RouteError from './pages/RouteError.jsx'
 
-// Code-split pages: the admin area is downloaded only when visited
+// Code-split pages: lazy loaded on demand
 const page = (load) => async () => ({ Component: (await load()).default })
 
 export const router = createBrowserRouter([
@@ -14,8 +14,23 @@ export const router = createBrowserRouter([
     HydrateFallback: FullPageLoader,
     ErrorBoundary: RouteError,
     children: [
-      { path: '/', element: <ComingSoon /> },
+      // Public pages wrapped in PublicLayout (Navbar + main + Footer)
+      {
+        path: '/',
+        element: <PublicLayout />,
+        children: [
+          { index: true, lazy: page(() => import('./pages/public/Home.jsx')) },
+          { path: 'courses', lazy: page(() => import('./pages/public/CourseCatalog.jsx')) },
+          { path: 'courses/:slug', lazy: page(() => import('./pages/public/CourseDetail.jsx')) },
+        ],
+      },
+
+      // Auth pages (centered card on brand glow)
       { path: '/login', element: <Login /> },
+      { path: '/signup', lazy: page(() => import('./pages/auth/Signup.jsx')) },
+      { path: '/forgot-password', lazy: page(() => import('./pages/auth/ForgotPassword.jsx')) },
+
+      // Admin Panel
       {
         path: '/admin',
         // A UI gate only: the API enforces roles on every request

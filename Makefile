@@ -6,7 +6,7 @@ s ?=
 c ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up down build logs ps sh artisan composer npm migrate fresh seed test test-db pint lint prod-build prod-up prod-down
+.PHONY: help env setup up down build logs ps sh artisan composer npm migrate fresh seed test test-db pint lint prod-build prod-up prod-down backup restore
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[32m%-11s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -84,3 +84,9 @@ prod-up: ## Start the production stack
 
 prod-down: ## Stop the production stack
 	$(PROD) down
+
+backup: ## Run automated database and storage backup
+	./scripts/backup.sh
+
+restore: ## Restore backup: make restore f=backups/govjob_backup_*.tar.gz
+	./scripts/restore.sh $(f)

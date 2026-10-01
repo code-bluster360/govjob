@@ -25,3 +25,8 @@ export async function fetchFreeVideos(params = {}) {
   return data
 }
 
+export async function fetchPolicy(slug) {
+  const { data } = await api.get(`/pages/${slug}`)
+  return data
+}
+

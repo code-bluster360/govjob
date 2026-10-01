@@ -23,6 +23,9 @@ export const router = createBrowserRouter([
           { path: 'courses', lazy: page(() => import('./pages/public/CourseCatalog.jsx')) },
           { path: 'courses/:slug', lazy: page(() => import('./pages/public/CourseDetail.jsx')) },
           { path: 'free-classes', lazy: page(() => import('./pages/public/FreeVideosPage.jsx')) },
+          { path: 'privacy', lazy: page(() => import('./pages/public/PolicyPage.jsx')) },
+          { path: 'terms', lazy: page(() => import('./pages/public/PolicyPage.jsx')) },
+          { path: 'refund', lazy: page(() => import('./pages/public/PolicyPage.jsx')) },
 
           // Student routes (requires role student)
           {

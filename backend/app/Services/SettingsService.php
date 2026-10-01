@@ -20,6 +20,9 @@ class SettingsService
         'social.facebook_page',
         'social.youtube',
         'checkout.default_form_header',
+        'policy.privacy',
+        'policy.terms',
+        'policy.refund',
     ];
 
     private const CACHE_KEY = 'settings.all';

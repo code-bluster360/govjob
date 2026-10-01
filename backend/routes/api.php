@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
 use App\Http\Controllers\Api\V1\Public\CategoryController;
 use App\Http\Controllers\Api\V1\Public\CourseController;
 use App\Http\Controllers\Api\V1\Public\FreeVideoController;
+use App\Http\Controllers\Api\V1\Public\PageController;
 use App\Http\Controllers\Api\V1\Public\SiteController;
 use App\Http\Controllers\Api\V1\Student\CheckoutController;
 use App\Http\Controllers\Api\V1\Student\FreeEnrollmentController;
@@ -50,6 +51,7 @@ Route::prefix('v1')->group(function () {
     Route::get('courses', [CourseController::class, 'index']);
     Route::get('courses/{slug}', [CourseController::class, 'show']);
     Route::get('free-videos', FreeVideoController::class);
+    Route::get('pages/{slug}', [PageController::class, 'show']);
 
     // Student & User Account endpoints (architecture §8)
     Route::middleware(['auth:sanctum', 'active'])->group(function () {

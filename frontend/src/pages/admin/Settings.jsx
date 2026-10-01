@@ -282,17 +282,27 @@ const siteSchema = z.object({
   checkout: z.object({
     default_form_header: z.string().refine((html) => htmlText(html).length <= FORM_HEADER_MAX_CHARS, t('validation.maxLength', { max: FORM_HEADER_MAX_CHARS })),
   }),
+  policy: z.object({
+    privacy: z.string().optional(),
+    terms: z.string().optional(),
+    refund: z.string().optional(),
+  }),
 })
 
 const toForm = (settings) => ({
   contact: {
-    email: settings.contact.email ?? '',
-    phone: settings.contact.phone ?? '',
-    whatsapp: settings.contact.whatsapp ?? '',
-    address: settings.contact.address ?? '',
+    email: settings.contact?.email ?? '',
+    phone: settings.contact?.phone ?? '',
+    whatsapp: settings.contact?.whatsapp ?? '',
+    address: settings.contact?.address ?? '',
   },
-  social: { facebook_page: settings.social.facebook_page ?? '', youtube: settings.social.youtube ?? '' },
-  checkout: { default_form_header: settings.checkout.default_form_header ?? '' },
+  social: { facebook_page: settings.social?.facebook_page ?? '', youtube: settings.social?.youtube ?? '' },
+  checkout: { default_form_header: settings.checkout?.default_form_header ?? '' },
+  policy: {
+    privacy: settings.policy?.privacy ?? '',
+    terms: settings.policy?.terms ?? '',
+    refund: settings.policy?.refund ?? '',
+  },
 })
 
 function SiteSettings() {
@@ -305,7 +315,10 @@ function SiteSettings() {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(siteSchema), defaultValues: toForm({ contact: {}, social: {}, checkout: {} }) })
+  } = useForm({
+    resolver: zodResolver(siteSchema),
+    defaultValues: toForm({ contact: {}, social: {}, checkout: {}, policy: {} }),
+  })
 
   useEffect(() => {
     if (settings.data) reset(toForm(settings.data))
@@ -313,11 +326,16 @@ function SiteSettings() {
 
   const save = useMutation({
     mutationFn: (values) => {
-      const blankToNull = (group) => Object.fromEntries(Object.entries(group).map(([key, value]) => [key, value.trim() === '' ? null : value.trim()]))
+      const blankToNull = (group) => Object.fromEntries(Object.entries(group).map(([key, value]) => [key, value?.trim() === '' ? null : value?.trim()]))
       return updateSettings({
         contact: blankToNull(values.contact),
         social: blankToNull(values.social),
         checkout: { default_form_header: htmlText(values.checkout.default_form_header) ? values.checkout.default_form_header : null },
+        policy: {
+          privacy: htmlText(values.policy?.privacy) ? values.policy.privacy : null,
+          terms: htmlText(values.policy?.terms) ? values.policy.terms : null,
+          refund: htmlText(values.policy?.refund) ? values.policy.refund : null,
+        },
       })
     },
     onSuccess: (saved) => {
@@ -373,6 +391,58 @@ function SiteSettings() {
             )}
           />
         </Field>
+      </Card>
+
+      <Card id="site-policies" title={t('settings.policies.title')} description={t('settings.policies.hint')}>
+        <div className="space-y-6">
+          <Field id="setting-policy-privacy" label={t('settings.policies.privacy')}>
+            <Controller
+              name="policy.privacy"
+              control={control}
+              render={({ field }) => (
+                <RichTextEditor
+                  toolbar="basic"
+                  maxChars={50000}
+                  value={field.value}
+                  onChange={field.onChange}
+                  aria-label={t('settings.policies.privacy')}
+                />
+              )}
+            />
+          </Field>
+
+          <Field id="setting-policy-terms" label={t('settings.policies.terms')}>
+            <Controller
+              name="policy.terms"
+              control={control}
+              render={({ field }) => (
+                <RichTextEditor
+                  toolbar="basic"
+                  maxChars={50000}
+                  value={field.value}
+                  onChange={field.onChange}
+                  aria-label={t('settings.policies.terms')}
+                />
+              )}
+            />
+          </Field>
+
+          <Field id="setting-policy-refund" label={t('settings.policies.refund')}>
+            <Controller
+              name="policy.refund"
+              control={control}
+              render={({ field }) => (
+                <RichTextEditor
+                  toolbar="basic"
+                  maxChars={50000}
+                  value={field.value}
+                  onChange={field.onChange}
+                  aria-label={t('settings.policies.refund')}
+                />
+              )}
+            />
+          </Field>
+        </div>
       </Card>
 
       <div className="flex justify-end">

@@ -13,9 +13,14 @@ export default function RouteError() {
       <div role="alert" className="flex max-w-md flex-col items-center gap-4 text-center">
         <CircleAlert className="size-12 text-danger" aria-hidden="true" />
         <h1 className="text-2xl font-bold">{t('errors.generic')}</h1>
-        <Button variant="secondary" onClick={() => window.location.reload()}>
-          {t('common.retry')}
-        </Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button variant="secondary" onClick={() => window.location.reload()}>
+            {t('common.retry')}
+          </Button>
+          <Button variant="primary" as="a" href="/">
+            হোমপেজে ফিরে যান
+          </Button>
+        </div>
       </div>
     </main>
   )

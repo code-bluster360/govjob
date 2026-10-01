@@ -23,6 +23,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery.js'
 import { t } from '../../lang/bn.js'
 import { errorMessage } from '../../lib/errors.js'
 import Button from '../ui/Button.jsx'
+import ErrorBoundary from '../ui/ErrorBoundary.jsx'
 import { BrandLink } from './Brand.jsx'
 
 // Items a role can't use are hidden, not disabled (theme.md §5.9).
@@ -141,7 +142,9 @@ export default function AdminLayout() {
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <Outlet />
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

@@ -35,6 +35,12 @@ class SettingController extends Controller
             $values['checkout.default_form_header'] = $html->formHeader($values['checkout.default_form_header']);
         }
 
+        foreach (['policy.privacy', 'policy.terms', 'policy.refund'] as $policyKey) {
+            if (array_key_exists($policyKey, $values)) {
+                $values[$policyKey] = $html->rich($values[$policyKey]);
+            }
+        }
+
         $this->settings->put($values);
 
         return response()->json($this->nested());

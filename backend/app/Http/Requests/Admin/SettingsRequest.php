@@ -27,6 +27,10 @@ class SettingsRequest extends FormRequest
             'social.youtube' => ['nullable', 'string', 'max:300', 'url:https'],
             'checkout' => ['sometimes', 'array'],
             'checkout.default_form_header' => ['nullable', 'string', 'max:30000'],
+            'policy' => ['sometimes', 'array'],
+            'policy.privacy' => ['nullable', 'string', 'max:65000'],
+            'policy.terms' => ['nullable', 'string', 'max:65000'],
+            'policy.refund' => ['nullable', 'string', 'max:65000'],
         ];
     }
 

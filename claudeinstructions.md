@@ -34,8 +34,9 @@ GovJob is a Bangla-language, dark-themed LMS for Bangladeshi government-job cand
 | `make artisan c="migrate"` | any artisan command |
 | `make composer c="require x/y"` | composer in the container |
 | `make npm c="install x"` | npm in the `vite` container |
-| `make fresh` | `migrate:fresh --seed` (incl. DemoSeeder in local) |
-| `make test` | Pest + Vitest |
+| `make fresh` | `migrate:fresh --seed` (incl. DemoSeeder in local); also clears uploaded media |
+| `make test` | Pest (on the `govjob_test` database) + Vitest |
+| `make test-db` | create the `govjob_test` database if missing (run automatically by `make test`) |
 | `make pint` / `make lint` | PHP format (Pint) / frontend lint (oxlint) |
 | `make prod-build` / `make prod-up` / `make prod-down` | build / start / stop the production stack |
 | `make deploy` / `make backup` | deploy on the server / DB dump + storage tarball (added in Phase 4) |
@@ -54,7 +55,7 @@ Generated files must not be root-owned: containers run with the host `UID`/`GID`
 - Enums in `app/Enums` (backed string enums), cast on models. No magic strings for roles or statuses.
 - Use DB uniqueness constraints for active transaction IDs and pending submissions (architecture §5.1); query locks alone are insufficient as a specified invariant. Every state change that touches more than one row (approve, unapprove, enroll, register) runs in `DB::transaction` and uses `lockForUpdate` where races matter (trx-ID uniqueness, one pending per user+course).
 - Mobile numbers: always normalize with the helper to `01XXXXXXXXX` before validating, storing or querying.
-- Slugs: `Str::slug()` returns empty for Bangla, so fall back to `course-{id}` / `teacher-{id}`.
+- Slugs: use `App\Support\Slug`. `Str::slug()` only roughly transliterates Bangla (বিসিএস প্রস্তুতি → `bisies-prstuti`) and can return empty, so it falls back to `course-{id}` / `teacher-{id}`. Admins may set a slug explicitly.
 - Files: through `MediaService` only. UUID names, delete old files on replace/delete.
 - HTML input (description, bio, policies): purify on save, never on read.
 - Validation/HTTP error messages are in Bangla. Add new attribute names to `lang/bn/validation.php`.
@@ -95,4 +96,5 @@ Generated files must not be root-owned: containers run with the host `UID`/`GID`
 - Multipart updates: browsers can't send files with `PUT`, so use `POST` + `_method=PUT`.
 - MariaDB has no partial unique indexes. Trx-ID uniqueness (pending/approved only) and one-pending-per-course use nullable generated columns with unique indexes (architecture §5.1). Convert duplicate-key errors into 422 validation errors.
 - The CSV export needs a UTF-8 BOM so Excel shows Bangla correctly.
+- Tests must only touch `govjob_test`. The container sets `DB_*` in the environment and Laravel reads `$_SERVER` before `getenv()`, so `phpunit.xml` forces the test database via `<server>` (PHPUnit's `force` on `<env>` alone is not enough). `Tests\TestCase::setUpTraits()` refuses any database whose name doesn't end in `_test`; never weaken that guard. (A trait hook like `beforeRefreshingDatabase()` would be shadowed by the RefreshDatabase trait itself.)
 - `SMS_DRIVER=bypass` accepts any OTP. That is intended for now (decision D5). Don't "fix" it. Production shows a warning banner until a real driver is configured. Bypass is authorized for a temporary live demo only; paid public launch requires real SMS.

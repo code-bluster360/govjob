@@ -6,7 +6,7 @@ s ?=
 c ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up down build logs ps sh artisan composer npm migrate fresh seed test pint lint prod-build prod-up prod-down
+.PHONY: help env setup up down build logs ps sh artisan composer npm migrate fresh seed test test-db pint lint prod-build prod-up prod-down
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[32m%-11s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -55,15 +55,20 @@ npm: ## Run npm in the frontend: make npm c="install pkg"
 migrate: ## Run database migrations
 	$(DEV) exec app php artisan migrate
 
-fresh: ## Drop all tables, migrate and seed
+fresh: ## Drop all tables, migrate and seed (also clears uploaded media)
+	rm -rf backend/storage/app/public/courses backend/storage/app/public/teachers \
+		backend/storage/app/public/syllabi backend/storage/app/public/payment-methods
 	$(DEV) exec app php artisan migrate:fresh --seed
 
 seed: ## Run database seeders
 	$(DEV) exec app php artisan db:seed
 
-test: ## Run backend (Pest) and frontend tests
+test: test-db ## Run backend (Pest) and frontend tests
 	$(DEV) exec app php artisan test
 	$(DEV) run --rm --no-deps vite npm test --if-present
+
+test-db: ## Create the MariaDB test database if missing
+	@$(DEV) exec -T db sh -c 'mariadb -uroot -p"$$MARIADB_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS govjob_test; GRANT ALL PRIVILEGES ON govjob_test.* TO \"$$MARIADB_USER\"@\"%\";"'
 
 pint: ## Format PHP code with Laravel Pint
 	$(DEV) exec app ./vendor/bin/pint

@@ -287,7 +287,7 @@ Delete rule: refuse if attached to a course (detach first) or offer "deactivate"
 |---|---|---|
 | id | bigint PK | |
 | course_id | FK unique | cascade |
-| form_no | int unsigned **unique** | human-facing number, starts at **101**, increments |
+| form_no | = the auto-increment `id` | no separate column: the id (AUTO_INCREMENT starts at **101**) is the human-facing form number, so numbering can never race. API fields stay named `form_no` |
 | header_description | text null | **Form header description**: the per-course instructions the admin writes in the course create/edit form (rich text, sanitized HTML, ≤ 5,000 chars). Shown at the top of that course's payment form. Empty ⇒ falls back to Settings `checkout.default_form_header` (see §6.8) |
 | is_active | bool | inactive ⇒ checkout shows "ফর্ম বন্ধ আছে" |
 | timestamps | | |
@@ -516,7 +516,7 @@ Conventions: list endpoints paginate (`?page`, `per_page` ≤ 100) with Laravel'
 | Method | Path |
 |---|---|
 | POST | `/auth/otp/send` · `/auth/otp/verify` · `/auth/register` · `/auth/login` · `/auth/logout` · `/auth/password/reset` |
-| GET | `/auth/me` → `{id,name,mobile,role,age,facebook_url,preparing_for}` |
+| GET | `/auth/me` → `{"user": {id,name,mobile,role,age,facebook_url,preparing_for}}`, or `{"user": null}` with **200** for guests (so the SPA's start-up check never logs a failed request). `/auth/login` returns the same `{"user": …}` |
 
 ### Student (auth, role=student)
 | Method | Path | Purpose |

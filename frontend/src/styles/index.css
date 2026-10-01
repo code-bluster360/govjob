@@ -50,9 +50,31 @@
 @layer base {
   html { color-scheme: dark; }
   body { @apply bg-bg text-fg font-sans antialiased; line-height: 1.75; }
-  h1, h2, h3, h4 { @apply font-display; line-height: 1.35; }
+  h1, h2, h3, h4 { @apply font-display; line-height: 1.6; }
   :focus-visible { outline: 2px solid var(--color-secondary-400); outline-offset: 2px; }
 }
 
 @utility bg-brand-gradient { background-image: linear-gradient(135deg, #0D8446 0%, #1A5FC8 100%); }
 @utility glass { background-color: rgb(13 22 32 / .85); backdrop-filter: blur(12px); }
+
+/* Two soft brand glows on the page background (theme.md §2.3 hero-glow) */
+@utility bg-hero-glow {
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(48rem 28rem at 0% 0%, rgb(22 179 100 / .18), transparent 70%),
+    radial-gradient(48rem 28rem at 100% 0%, rgb(43 127 230 / .18), transparent 70%);
+}
+
+/* Rich text from the admin editor: course description, form header, policies (theme.md §5.12) */
+@layer components {
+  .prose-govjob { color: var(--color-fg); line-height: 1.75; }
+  .prose-govjob > * + * { margin-top: 0.75em; }
+  .prose-govjob strong, .prose-govjob b { font-weight: 600; }
+  .prose-govjob h2 { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; line-height: 1.6; }
+  .prose-govjob h3 { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; line-height: 1.6; }
+  .prose-govjob ul { list-style: disc; padding-left: 1.25em; }
+  .prose-govjob ol { list-style: decimal; padding-left: 1.25em; }
+  .prose-govjob li + li { margin-top: 4px; }
+  .prose-govjob a { color: var(--color-primary-400); text-decoration: underline; }
+  .prose-govjob blockquote { border-left: 3px solid var(--color-line-strong); padding-left: 1em; color: var(--color-fg-2); }
+}

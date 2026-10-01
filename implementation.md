@@ -52,10 +52,10 @@ Keep the one-per-course payment form already specified, including form number, a
 ## Phase 0 — Runnable skeleton
 **Goal:** Docker boots the API, database and React shell.
 
-- [ ] Initialize Git and ignore secrets/generated dependencies; scaffold Laravel and Vite React JS inside Docker with host UID/GID
-- [ ] Base/dev/prod Compose for app, web and MariaDB; Vite and Adminer dev-only. Queue/scheduler optional profiles, not started by default
-- [ ] PHP image, Caddy routing, same-origin Vite proxy, environment examples and Makefile wrappers
-- [ ] Request limits: Caddy 25 MB, PHP `post_max_size=25M`, `upload_max_filesize=12M`; retain per-file limits in architecture §4.3
+- [x] Initialize Git and ignore secrets/generated dependencies; scaffold Laravel and Vite React JS inside Docker with host UID/GID
+- [x] Base/dev/prod Compose for app, web and MariaDB; Vite and Adminer dev-only. Queue/scheduler optional profiles, not started by default
+- [x] PHP image, Caddy routing, same-origin Vite proxy, environment examples and Makefile wrappers
+- [x] Request limits: Caddy 25 MB, PHP `post_max_size=25M`, `upload_max_filesize=12M`; retain per-file limits in architecture §4.3
 - [x] Copy logo/favicon into `frontend/public/brand/`, preserving root originals; verify clean transparent cutout before using them
 - [x] README with Docker-only startup and common commands
 
@@ -64,15 +64,15 @@ Keep the one-per-course payment form already specified, including form number, a
 ## Phase 1 — Foundation and catalog administration
 **Goal:** an admin can publish a course and configure payment receiving details.
 
-- [ ] Core schema: users, categories, teachers, courses/features/teacher pivot, payment forms/methods/responses, enrollments, payment review events, preparations, OTP, settings and required framework tables
-- [ ] MariaDB generated unique constraints for active transaction IDs and one pending response per student/course; enrollment unique constraint
-- [ ] Roles/policies, mobile normalization, Bangla validation, timezone and integer-taka conventions
-- [ ] CoursePricing, CourseService, EnrollmentService, MediaService and settings access as needed; no extra service hierarchy
-- [ ] Safe form numbering using auto-increment/offset or a locked persistent counter; never unlocked MAX+1
-- [ ] Environment-based first admin; core categories and demo data in local only. Placeholder payment numbers are inactive until configured
-- [ ] Basic admin course form: details, category, teachers, price/offer, dates, banner, optional syllabus, features, Facebook group, payment-form instructions/toggle, publishing
-- [ ] Simple category/teacher forms and Settings for receiving methods/default header/contact. Sanitize rich text server-side
-- [ ] Pest coverage of pricing, uniqueness, catalog writes and authorization
+- [x] Core schema: users, categories, teachers, courses/features/teacher pivot, payment forms/methods/responses, enrollments, payment review events, preparations, OTP, settings and required framework tables
+- [x] MariaDB generated unique constraints for active transaction IDs and one pending response per student/course; enrollment unique constraint
+- [x] Roles/policies, mobile normalization, Bangla validation, timezone and integer-taka conventions (role middleware; policies arrive with staff rules in Phase 3)
+- [x] CoursePricing, CourseService, EnrollmentService, MediaService and settings access as needed; no extra service hierarchy (EnrollmentService is built in Phase 3, where it is first needed)
+- [x] Safe form numbering using auto-increment/offset or a locked persistent counter; never unlocked MAX+1 (form number = payment_forms id, starting at 101)
+- [x] Environment-based first admin; core categories and demo data in local only. Placeholder payment numbers are inactive until configured
+- [ ] Basic admin course form: details, category, teachers, price/offer, dates, banner, optional syllabus, features, Facebook group, payment-form instructions/toggle, publishing — *built; API fully tested; browser-verified: edit, save, header preview/default fallback, validation. Still to verify in browser: create with banner upload, 360px layout*
+- [ ] Simple category/teacher forms and Settings for receiving methods/default header/contact. Sanitize rich text server-side — *built; API + sanitizing tested; browser verification of the three screens pending*
+- [x] Pest coverage of pricing, uniqueness, catalog writes and authorization
 
 **Accept:** admin publishes a course with a payment form and valid receiving method; guest payload contains no Facebook group URL.
 
@@ -135,4 +135,5 @@ These are retained requirements/options, not core-phase blockers:
 |---|---|---|
 | 2026-10-01 | Planning | Initial architecture, theme and developer instructions created; per-course payment header added |
 | 2026-10-01 | Planning review | User confirmed core-first scope, actual-payment review, staff individual-payment visibility, temporary live OTP bypass and manual Facebook membership checks. Reordered implementation; clarified payment transitions, uniqueness and document inconsistencies. No application phases completed |
-| 2026-10-01 | Phase 0 (in progress) | Wrote Compose base/dev/prod (queue/scheduler as profiles), PHP-FPM image (dev/vendor/prod stages), Caddy dev/prod routing with 25 MB limit, Vite 8 + React 19 + Tailwind 4 shell with theme tokens and `lang/bn.js`, Makefile, env examples, README. Logo cutout verified; `logo-256.png` web copy added. Lint uses oxlint (current Vite template). Compose configs validated. Boot not yet verified: host user lacks Docker socket access and `make` is not installed |
+| 2026-10-01 | Phase 0 (done) | Verified: `make setup` succeeds from scratch; `/up` returns 200 on :8080 and through the Vite proxy on :5173; shell renders at 360px and desktop with Hind Siliguri/Anek Bangla, no console errors; `make lint` and `make test` pass; PHP 8.4.26 + GD WebP, Laravel 13.34; no root-owned files. Built: Compose base/dev/prod (queue/scheduler as profiles), PHP-FPM image (dev/vendor/prod stages), Caddy dev/prod routing with 25 MB limit, Vite 8 + React 19 + Tailwind 4 shell with theme tokens and `lang/bn.js`, Makefile, env examples, README. Logo cutout verified; `logo-256.png` web copy added. Lint uses oxlint (current Vite template). Prod images are validated but first booted in Phase 4. Host needs Docker (user in `docker` group) and `make` |
+| 2026-10-01 | Phase 1 (in progress) | **Backend done:** all core tables (generated-column unique constraints verified on MariaDB; form numbers start at 101), enums, models, `CoursePricing`/`CourseService`/`MediaService` (WebP 1600/800 banners)/`SettingsService`/`HtmlSanitizer`, role + active-user middleware, Bangla messages, seeders (env admin, 8 core categories, settings incl. monirbuetbd@gmail.com and default form header, inactive bKash/Nagad/Rocket placeholders; local demo: mentor, 3 courses from course1/2.jpeg, staff + 2 students). API: admin CRUD for categories/teachers/courses/payment methods/settings, public categories/courses (Facebook link gated), auth login/logout/me. 96 Pest tests + 9 Vitest pass; Pint/oxlint clean. **Pulled forward from Phase 2** (needed to use the admin UI): mobile+password login/logout/me and the frontend foundation (router, API client, TanStack Query, auth context, UI kit, Bangla format helpers). **Admin UI built:** login, dashboard, course list/form (9 sections, payment-form header with preview), categories, teachers, settings. Browser-verified at desktop width: login errors/redirect, dashboard, course list, course edit + publish, header preview and default fallback, client validation. **Pending:** browser checks of course create-with-upload, categories/teachers/settings screens and 360px. **Incident fixed:** tests initially ran against the dev database (PHPUnit `force` doesn't override `$_SERVER`, which Laravel reads first) and wiped demo data; now forced via `<server>` and `Tests\TestCase` refuses any database not ending in `_test` (guard proven). Dev data re-seeded |

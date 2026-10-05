@@ -24,6 +24,7 @@ import Field from '../../components/ui/Field.jsx'
 import { Input, Select } from '../../components/ui/inputs.jsx'
 import Modal from '../../components/ui/Modal.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
+import Tooltip from '../../components/ui/Tooltip.jsx'
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states.jsx'
 import { toast } from '../../components/ui/Toaster.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -127,14 +128,14 @@ export default function StudentsPage() {
   async function handleResetPasswordSubmit(e) {
     e.preventDefault()
     if (!newPassword || newPassword.length < 8) {
-      toast.error('কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন')
+      toast.error(t('validation.passwordMin'))
       return
     }
 
     setSavingPassword(true)
     try {
       await resetStudentPassword(resettingId, newPassword)
-      toast.success('পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!')
+      toast.success(t('adminStudents.passwordReset'))
       setResettingId(null)
       setNewPassword('')
     } catch {
@@ -147,7 +148,7 @@ export default function StudentsPage() {
   async function handleManualEnrollSubmit(e) {
     e.preventDefault()
     if (!enrollCourseId) {
-      toast.error('কোর্স নির্বাচন করুন')
+      toast.error(t('adminStudents.chooseCourseError'))
       return
     }
 
@@ -158,7 +159,7 @@ export default function StudentsPage() {
         paid_amount: Number(paidAmount || 0),
         note: enrollNote.trim() || null,
       })
-      toast.success('শিক্ষার্থীকে ম্যানুয়ালি কোর্সে ভর্তি করা হয়েছে!')
+      toast.success(t('adminStudents.enrolled'))
       setManualEnrollId(null)
       setEnrollCourseId('')
       setPaidAmount('')
@@ -187,32 +188,33 @@ export default function StudentsPage() {
       {/* Filter and Search Bar */}
       <Card className="mb-6 p-4">
         <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-3">
-          <div className="min-w-60 flex-1">
+          <Tooltip content={t('tips.students.search')} className="min-w-60 flex-1">
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('adminStudents.searchPlaceholder')}
+              aria-label={t('adminStudents.searchPlaceholder')}
             />
-          </div>
+          </Tooltip>
 
-          <div className="w-48">
-            <Select value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1) }}>
-              <option value="">সকল কোর্স</option>
+          <Tooltip content={t('tips.students.course')} className="w-48">
+            <Select aria-label={t('adminStudents.thEnrollments')} value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1) }}>
+              <option value="">{t('adminStudents.allCourses')}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
             </Select>
-          </div>
+          </Tooltip>
 
-          <div className="w-36">
-            <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}>
-              <option value="">সকল স্ট্যাটাস</option>
-              <option value="active">সক্রিয়</option>
-              <option value="blocked">ব্লকড</option>
+          <Tooltip content={t('tips.students.status')} className="w-36">
+            <Select aria-label={t('adminStudents.thStatus')} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}>
+              <option value="">{t('adminStudents.allStatuses')}</option>
+              <option value="active">{t('common.active')}</option>
+              <option value="blocked">{t('common.blocked')}</option>
             </Select>
-          </div>
+          </Tooltip>
 
-          <Button type="submit" variant="secondary" icon={Search}>
+          <Button type="submit" variant="secondary" icon={Search} tooltip={t('tips.students.searchButton')}>
             {t('common.search')}
           </Button>
         </form>
@@ -222,7 +224,7 @@ export default function StudentsPage() {
       {error && <ErrorState message={error} onRetry={loadList} />}
 
       {!loading && !error && items.length === 0 && (
-        <EmptyState icon={Users} title="কোনো শিক্ষার্থী পাওয়া যায়নি।" />
+        <EmptyState icon={Users} title={t('adminStudents.empty')} />
       )}
 
       {!loading && !error && items.length > 0 && (
@@ -263,8 +265,8 @@ export default function StudentsPage() {
                     {row.enrollments_count ?? 0}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge variant={row.status === 'active' ? 'success' : 'danger'}>
-                      {row.status === 'active' ? 'সক্রিয়' : 'ব্লকড'}
+                    <Badge tone={row.status === 'active' ? 'success' : 'danger'}>
+                      {row.status === 'active' ? t('common.active') : t('common.blocked')}
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -274,8 +276,9 @@ export default function StudentsPage() {
                         variant="secondary"
                         onClick={() => openStudentDetail(row.id)}
                         icon={Eye}
+                        tooltip={t('tips.students.details')}
                       >
-                        বিস্তারিত
+                        {t('adminStudents.details')}
                       </Button>
 
                       {isAdmin && (
@@ -285,23 +288,27 @@ export default function StudentsPage() {
                             variant="secondary"
                             onClick={() => { setManualEnrollId(row.id); setEnrollCourseId(''); setPaidAmount('') }}
                             icon={PlusCircle}
-                            title="ম্যানুয়াল কোর্স ভর্তি"
+                            tooltip={t('tips.students.manualEnroll')}
                           >
-                            ভর্তি
+                            {t('adminStudents.enrollShort')}
                           </Button>
                           <Button
                             size="sm"
                             variant="secondary"
                             onClick={() => { setResettingId(row.id); setNewPassword('') }}
                             icon={KeyRound}
-                            title="পাসওয়ার্ড রিসেট"
+                            iconOnly
+                            aria-label={`${t('adminStudents.resetPasswordBtn')}: ${row.name}`}
+                            tooltip={t('tips.students.resetPassword')}
                           />
                           <Button
                             size="sm"
                             variant={row.status === 'active' ? 'danger' : 'secondary'}
                             onClick={() => handleToggleBlock(row.id, row.status)}
                             icon={row.status === 'active' ? Ban : UserCheck}
-                            title={row.status === 'active' ? 'ব্লক করুন' : 'আনব্লক করুন'}
+                            iconOnly
+                            aria-label={`${row.status === 'active' ? t('adminStudents.blockBtn') : t('adminStudents.unblockBtn')}: ${row.name}`}
+                            tooltip={row.status === 'active' ? t('tips.students.block') : t('tips.students.unblock')}
                           />
                         </>
                       )}
@@ -354,8 +361,8 @@ export default function StudentsPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-line bg-surface-2 p-4 text-sm">
                   <div className="font-bold text-fg">{studentDetail.name}</div>
-                  <div className="font-mono text-fg-muted">মোবাইল: {studentDetail.mobile}</div>
-                  <div className="text-fg-muted">বয়স: {studentDetail.age ?? '—'}</div>
+                  <div className="font-mono text-fg-muted">{t('adminStudents.mobileLabel', { mobile: studentDetail.mobile })}</div>
+                  <div className="text-fg-muted">{t('adminStudents.ageLabel', { age: studentDetail.age ?? '—' })}</div>
                   {studentDetail.facebook_url && (
                     <a
                       href={studentDetail.facebook_url}
@@ -364,19 +371,19 @@ export default function StudentsPage() {
                       className="mt-2 inline-flex items-center gap-1 text-xs text-secondary-400 hover:underline"
                     >
                       <ExternalLink className="size-3" />
-                      <span>ফেসবুক প্রোফাইল দেখুন</span>
+                      <span>{t('adminStudents.viewFacebook')}</span>
                     </a>
                   )}
                 </div>
 
                 <div className="rounded-xl border border-line bg-surface-2 p-4 text-sm">
-                  <div className="text-xs font-semibold uppercase text-fg-muted">প্রস্তুতি ক্যাটাগরি</div>
+                  <div className="text-xs font-semibold uppercase text-fg-muted">{t('adminStudents.preparations')}</div>
                   <div className="mt-2 flex flex-wrap gap-1">
                     {studentDetail.preparations?.map((p) => (
-                      <Badge key={p.id} variant="neutral">{p.name}</Badge>
+                      <Badge key={p.id}>{p.name}</Badge>
                     ))}
                     {(!studentDetail.preparations || studentDetail.preparations.length === 0) && (
-                      <span className="text-xs text-fg-muted">কোনো ক্যাটাগরি বাছাই করা নেই</span>
+                      <span className="text-xs text-fg-muted">{t('adminStudents.noPreparations')}</span>
                     )}
                   </div>
                 </div>
@@ -384,21 +391,21 @@ export default function StudentsPage() {
 
               {/* Enrolled Courses */}
               <div>
-                <h4 className="mb-2 font-semibold text-fg">ভর্তিকৃত কোর্স ({studentDetail.enrollments?.length ?? 0})</h4>
+                <h4 className="mb-2 font-semibold text-fg">{t('adminStudents.enrolledCourses', { count: studentDetail.enrollments?.length ?? 0 })}</h4>
                 {studentDetail.enrollments?.length === 0 ? (
-                  <p className="text-xs text-fg-muted">কোনো কোর্সে ভর্তি নেই।</p>
+                  <p className="text-xs text-fg-muted">{t('adminStudents.noEnrollments')}</p>
                 ) : (
                   <div className="space-y-2">
                     {studentDetail.enrollments?.map((enr) => (
                       <div key={enr.id} className="flex items-center justify-between rounded-lg border border-line bg-surface p-3 text-xs">
                         <div>
                           <div className="font-semibold text-fg">{enr.course?.title}</div>
-                          <div className="text-fg-muted">তারিখ: {formatDate(enr.enrolled_at)} • মাধ্যম: {enr.source}</div>
+                          <div className="text-fg-muted">{t('adminStudents.enrollmentMeta', { date: formatDate(enr.enrolled_at), source: t(`adminEnrollments.sources.${enr.source}`) })}</div>
                         </div>
                         <div className="text-right">
                           <div className="font-bold text-primary-400">{formatTaka(enr.paid_amount)}</div>
                           <div className={enr.fb_joined ? 'text-primary-400' : 'text-warning'}>
-                            {enr.fb_joined ? '✓ FB যুক্ত' : '✗ FB বাকি'}
+                            {enr.fb_joined ? t('adminStudents.fbJoined') : t('adminStudents.fbPending')}
                           </div>
                         </div>
                       </div>
@@ -409,9 +416,9 @@ export default function StudentsPage() {
 
               {/* Payment Submissions */}
               <div>
-                <h4 className="mb-2 font-semibold text-fg">পেমেন্ট আবেদনসমূহ ({studentDetail.form_responses?.length ?? 0})</h4>
+                <h4 className="mb-2 font-semibold text-fg">{t('adminStudents.paymentRequests', { count: studentDetail.form_responses?.length ?? 0 })}</h4>
                 {studentDetail.form_responses?.length === 0 ? (
-                  <p className="text-xs text-fg-muted">কোনো পেমেন্ট আবেদন পাওয়া যায়নি।</p>
+                  <p className="text-xs text-fg-muted">{t('adminStudents.noPayments')}</p>
                 ) : (
                   <div className="space-y-2">
                     {studentDetail.form_responses?.map((res) => (
@@ -422,8 +429,8 @@ export default function StudentsPage() {
                         </div>
                         <div className="text-right">
                           <div className="font-bold text-fg">{formatTaka(res.amount)}</div>
-                          <Badge variant={res.status === 'approved' ? 'success' : res.status === 'rejected' ? 'danger' : 'warning'}>
-                            {res.status}
+                          <Badge tone={res.status === 'approved' ? 'success' : res.status === 'rejected' ? 'danger' : 'warning'}>
+                            {t(`adminPayments.statuses.${res.status}`)}
                           </Badge>
                         </div>
                       </div>
@@ -441,11 +448,11 @@ export default function StudentsPage() {
         <Modal
           open={Boolean(resettingId)}
           onClose={() => setResettingId(null)}
-          title="শিক্ষার্থীর পাসওয়ার্ড রিসেট করুন"
+          title={t('adminStudents.resetModalTitle')}
           size="sm"
         >
           <form onSubmit={handleResetPasswordSubmit} className="space-y-4">
-            <Field id="resetPwd" label={t('adminStudents.newPasswordLabel')} hint="কমপক্ষে ৮ অক্ষর" required>
+            <Field id="resetPwd" label={t('adminStudents.newPasswordLabel')} tip={t('tips.students.newPassword')} hint={t('adminStaff.passwordMinHint')} required>
               <Input
                 id="resetPwd"
                 type="password"
@@ -460,7 +467,7 @@ export default function StudentsPage() {
                 {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={savingPassword}>
-                {savingPassword ? t('common.saving') : 'রিসেট করুন'}
+                {savingPassword ? t('common.saving') : t('adminStudents.resetSubmit')}
               </Button>
             </div>
           </form>
@@ -476,7 +483,7 @@ export default function StudentsPage() {
           size="sm"
         >
           <form onSubmit={handleManualEnrollSubmit} className="space-y-4">
-            <Field id="enrollCourse" label={t('adminStudents.manualEnrollCourse')} required>
+            <Field id="enrollCourse" label={t('adminStudents.manualEnrollCourse')} tip={t('tips.students.enrollCourse')} required>
               <Select
                 id="enrollCourse"
                 value={enrollCourseId}
@@ -487,14 +494,14 @@ export default function StudentsPage() {
                 }}
                 required
               >
-                <option value="">কোর্স বাছাই করুন</option>
+                <option value="">{t('adminStudents.chooseCourse')}</option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>{c.title}</option>
                 ))}
               </Select>
             </Field>
 
-            <Field id="enrollAmount" label={t('adminStudents.manualEnrollAmount')} required>
+            <Field id="enrollAmount" label={t('adminStudents.manualEnrollAmount')} tip={t('tips.students.enrollAmount')} required>
               <Input
                 id="enrollAmount"
                 type="number"
@@ -504,7 +511,7 @@ export default function StudentsPage() {
               />
             </Field>
 
-            <Field id="enrollNote" label={t('adminStudents.manualEnrollNote')}>
+            <Field id="enrollNote" label={t('adminStudents.manualEnrollNote')} tip={t('tips.students.enrollNote')}>
               <Input
                 id="enrollNote"
                 value={enrollNote}
@@ -518,7 +525,7 @@ export default function StudentsPage() {
                 {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={savingEnroll}>
-                {savingEnroll ? t('common.saving') : 'ভর্তি নিশ্চিত করুন'}
+                {savingEnroll ? t('common.saving') : t('adminStudents.enrollSubmit')}
               </Button>
             </div>
           </form>

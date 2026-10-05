@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { createCourse, getCourse, getSettings, listCategories, listTeachers, updateCourse } from '../../../api/admin.js'
+import { createCourse, getCourse, listCategories, listTeachers, updateCourse } from '../../../api/admin.js'
 import { FEATURE_ICON_COMPONENTS } from '../../../components/course/featureIcons.js'
 import FormHeaderPanel from '../../../components/course/FormHeaderPanel.jsx'
 import Avatar from '../../../components/ui/Avatar.jsx'
@@ -17,7 +17,8 @@ import FileInput from '../../../components/ui/FileInput.jsx'
 import { Checkbox, Input, Select, Textarea } from '../../../components/ui/inputs.jsx'
 import PageHeader from '../../../components/ui/PageHeader.jsx'
 import RichTextEditor from '../../../components/ui/RichTextEditor.jsx'
-import { ErrorState, Skeleton, SkeletonList } from '../../../components/ui/states.jsx'
+import Tooltip, { InfoTip } from '../../../components/ui/Tooltip.jsx'
+import { ErrorState, SkeletonList } from '../../../components/ui/states.jsx'
 import { t } from '../../../lang/bn.js'
 import { applyServerErrors, errorMessage } from '../../../lib/errors.js'
 import { queryKeys } from '../../../lib/queryKeys.js'
@@ -42,7 +43,6 @@ export default function CourseForm() {
   const course = useQuery({ queryKey: queryKeys.admin.course(id), queryFn: () => getCourse(id), enabled: isEdit })
   const categories = useQuery({ queryKey: queryKeys.admin.categories, queryFn: listCategories })
   const teachers = useQuery({ queryKey: queryKeys.admin.teachers, queryFn: listTeachers })
-  const settings = useQuery({ queryKey: queryKeys.admin.settings, queryFn: getSettings })
 
   const schema = useMemo(() => makeCourseSchema({ isEdit }), [isEdit])
   const form = useForm({ resolver: zodResolver(schema), defaultValues: emptyCourse })
@@ -65,7 +65,7 @@ export default function CourseForm() {
         reset(courseToForm(saved))
       } else {
         toast.success(t('courses.created'))
-        navigate(`/admin/courses/${saved.id}/edit`, { replace: true })
+        navigate('/admin/courses', { replace: true })
       }
     },
     onError: (error) => {
@@ -90,7 +90,7 @@ export default function CourseForm() {
         title={isEdit ? t('courses.editTitle') : t('courses.createTitle')}
         description={isEdit ? course.data.title : undefined}
         actions={
-          <ButtonLink to="/admin/courses" variant="ghost" icon={ArrowLeft}>
+          <ButtonLink to="/admin/courses" variant="ghost" icon={ArrowLeft} tooltip={t('tips.courses.backToList')}>
             {t('courses.backToList')}
           </ButtonLink>
         }
@@ -109,7 +109,7 @@ export default function CourseForm() {
           <MediaSection form={form} course={course.data} />
           <HighlightsSection form={form} />
           <FacebookSection form={form} />
-          <PaymentFormSection form={form} formNo={course.data?.payment_form?.form_no} settings={settings} />
+          <PaymentFormSection form={form} formNo={course.data?.payment_form?.form_no} />
           <PublishingSection form={form} />
         </div>
       )}
@@ -121,6 +121,7 @@ export default function CourseForm() {
             icon={Save}
             disabled={save.isPending || optionsLoading}
             loading={save.isPending && save.variables?.status === 'draft'}
+            tooltip={t('tips.courses.saveDraft')}
             onClick={submitAs('draft')}
           >
             {t('courses.saveDraft')}
@@ -130,6 +131,7 @@ export default function CourseForm() {
             icon={Send}
             disabled={save.isPending || optionsLoading}
             loading={save.isPending && save.variables?.status === 'published'}
+            tooltip={t('tips.courses.publish')}
             onClick={submitAs('published')}
           >
             {t('courses.publish')}
@@ -153,12 +155,12 @@ function BasicSection({ form, categories }) {
   return (
     <Card id="basic" number="1" title={t('courses.sections.basic')}>
       <div className="grid gap-4">
-        <Field id="title" label={t('courses.fields.title')} required error={errors.title?.message}>
+        <Field id="title" label={t('courses.fields.title')} tip={t('tips.courses.title')} required error={errors.title?.message}>
           <Input {...register('title')} {...describedBy('title', { error: errors.title })} />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="category_id" label={t('courses.fields.category')} required error={errors.category_id?.message}>
+          <Field id="category_id" label={t('courses.fields.category')} tip={t('tips.courses.category')} required error={errors.category_id?.message}>
             <Select
               {...register('category_id', { onChange: () => setValue('sub_category_id', '') })}
               {...describedBy('category_id', { error: errors.category_id })}
@@ -173,7 +175,7 @@ function BasicSection({ form, categories }) {
             </Select>
           </Field>
 
-          <Field id="sub_category_id" label={t('courses.fields.subCategory')} error={errors.sub_category_id?.message}>
+          <Field id="sub_category_id" label={t('courses.fields.subCategory')} tip={t('tips.courses.subCategory')} error={errors.sub_category_id?.message}>
             <Select
               disabled={subCategories.length === 0}
               {...register('sub_category_id')}
@@ -192,6 +194,7 @@ function BasicSection({ form, categories }) {
         <Field
           id="short_description"
           label={t('courses.fields.shortDescription')}
+          tip={t('tips.courses.shortDescription')}
           hint={t('courses.fields.shortDescriptionHint')}
           error={errors.short_description?.message}
         >
@@ -202,7 +205,7 @@ function BasicSection({ form, categories }) {
           />
         </Field>
 
-        <Field id="description" label={t('courses.fields.description')} required error={errors.description?.message}>
+        <Field id="description" label={t('courses.fields.description')} tip={t('tips.courses.description')} required error={errors.description?.message}>
           <Controller
             name="description"
             control={control}
@@ -225,7 +228,7 @@ function PricingSection({ form }) {
   return (
     <Card id="pricing" number="2" title={t('courses.sections.pricing')}>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field id="price" label={t('courses.fields.price')} required hint={t('courses.fields.priceHint')} error={errors.price?.message}>
+        <Field id="price" label={t('courses.fields.price')} tip={t('tips.courses.price')} required hint={t('courses.fields.priceHint')} error={errors.price?.message}>
           <Input
             type="number"
             inputMode="numeric"
@@ -235,7 +238,7 @@ function PricingSection({ form }) {
             {...describedBy('price', { error: errors.price, hint: true })}
           />
         </Field>
-        <Field id="offer_price" label={t('courses.fields.offerPrice')} error={errors.offer_price?.message}>
+        <Field id="offer_price" label={t('courses.fields.offerPrice')} tip={t('tips.courses.offerPrice')} error={errors.offer_price?.message}>
           <Input
             type="number"
             inputMode="numeric"
@@ -248,6 +251,7 @@ function PricingSection({ form }) {
         <Field
           id="offer_expires_at"
           label={t('courses.fields.offerExpiresAt')}
+          tip={t('tips.courses.offerExpiresAt')}
           hint={t('courses.fields.offerExpiresHint')}
           error={errors.offer_expires_at?.message}
         >
@@ -282,6 +286,7 @@ function ScheduleSection({ form }) {
             key={name}
             id={name}
             label={t(`courses.fields.${label}`)}
+            tip={t(`tips.courses.${label}`)}
             required={required}
             hint={hint && t(`courses.fields.${hint}`)}
             error={errors[name]?.message}
@@ -303,23 +308,34 @@ function TeachersSection({ form, teachers }) {
   return (
     <Card id="teachers" number="4" title={t('courses.sections.teachers')}>
       {teachers.length === 0 ? (
-        <p className="text-fg-2">
-          {t('courses.fields.noTeachers')}{' '}
-          <Link to="/admin/teachers" className="text-primary-400 underline">
-            {t('courses.fields.addTeachersLink')}
-          </Link>
-        </p>
+        // A course needs a teacher, so with none in the system the required error must show here too.
+        <div className={`rounded-xl border p-3 ${errors.teacher_ids ? 'border-danger' : 'border-transparent'}`}>
+          <p className="text-fg-2">
+            {t('courses.fields.noTeachers')}{' '}
+            <Link to="/admin/teachers" className="text-primary-400 underline">
+              {t('courses.fields.addTeachersLink')}
+            </Link>
+          </p>
+          {errors.teacher_ids && (
+            <p id="teacher_ids-error" role="alert" className="mt-2 text-sm text-danger">
+              {errors.teacher_ids.message}
+            </p>
+          )}
+        </div>
       ) : (
         <Controller
           name="teacher_ids"
           control={control}
           render={({ field }) => (
             <fieldset aria-describedby={errors.teacher_ids ? 'teacher_ids-error' : undefined}>
-              <legend className="mb-3 text-sm font-medium text-fg-2">
-                {t('courses.fields.teachers')}
-                <span className="text-danger" aria-hidden="true">
-                  {' '}*
+              <legend className="mb-3 flex items-center gap-1 text-sm font-medium text-fg-2">
+                <span>
+                  {t('courses.fields.teachers')}
+                  <span className="text-danger" aria-hidden="true">
+                    {' '}*
+                  </span>
                 </span>
+                <InfoTip text={t('tips.courses.teachers')} />
               </legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {teachers.map((teacher) => {
@@ -377,7 +393,7 @@ function MediaSection({ form, course }) {
   return (
     <Card id="media" number="5" title={t('courses.sections.media')}>
       <div className="grid gap-6">
-        <Field id="banner" label={t('courses.fields.banner')} required={!course} hint={t('courses.fields.bannerHint')} error={errors.banner?.message}>
+        <Field id="banner" label={t('courses.fields.banner')} tip={t('tips.courses.banner')} required={!course} hint={t('courses.fields.bannerHint')} error={errors.banner?.message}>
           <Controller
             name="banner"
             control={control}
@@ -395,7 +411,7 @@ function MediaSection({ form, course }) {
           />
         </Field>
 
-        <Field id="syllabus" label={t('courses.fields.syllabus')} hint={t('courses.fields.syllabusHint')} error={errors.syllabus?.message}>
+        <Field id="syllabus" label={t('courses.fields.syllabus')} tip={t('tips.courses.syllabus')} hint={t('courses.fields.syllabusHint')} error={errors.syllabus?.message}>
           <Controller
             name="syllabus"
             control={control}
@@ -414,7 +430,13 @@ function MediaSection({ form, course }) {
             )}
           />
           {course?.syllabus_url && !syllabus && (
-            <Checkbox id="remove_syllabus" className="mt-2" label={t('courses.fields.removeSyllabus')} {...register('remove_syllabus')} />
+            <Checkbox
+              id="remove_syllabus"
+              className="mt-2"
+              label={t('courses.fields.removeSyllabus')}
+              tip={t('tips.courses.removeSyllabus')}
+              {...register('remove_syllabus')}
+            />
           )}
         </Field>
       </div>
@@ -431,7 +453,7 @@ function HighlightsSection({ form }) {
   const { fields, append, remove, move } = useFieldArray({ control, name: 'features' })
 
   return (
-    <Card id="highlights" number="6" title={t('courses.sections.highlights')}>
+    <Card id="highlights" number="6" title={t('courses.sections.highlights')} description={t('tips.courses.highlights')}>
       {fields.length === 0 && <p className="mb-3 text-fg-muted">{t('courses.fields.noFeatures')}</p>}
       <ol className="space-y-2">
         {fields.map((item, index) => {
@@ -449,18 +471,15 @@ function HighlightsSection({ form }) {
                         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-900 text-primary-400">
                           <Icon className="size-5" aria-hidden="true" />
                         </span>
-                        <Select
-                          aria-label={`${t('courses.fields.featureIcon')} ${index + 1}`}
-                          className="w-36"
-                          value={field.value}
-                          onChange={field.onChange}
-                        >
-                          {FEATURE_ICONS.map((icon) => (
-                            <option key={icon} value={icon}>
-                              {t(`courses.featureIcons.${icon}`)}
-                            </option>
-                          ))}
-                        </Select>
+                        <Tooltip content={t('tips.courses.featureIcon')} className="w-36">
+                          <Select aria-label={`${t('courses.fields.featureIcon')} ${index + 1}`} value={field.value} onChange={field.onChange}>
+                            {FEATURE_ICONS.map((icon) => (
+                              <option key={icon} value={icon}>
+                                {t(`courses.featureIcons.${icon}`)}
+                              </option>
+                            ))}
+                          </Select>
+                        </Tooltip>
                       </div>
                     )
                   }}
@@ -474,16 +493,30 @@ function HighlightsSection({ form }) {
                   {...register(`features.${index}.text`)}
                 />
                 <div className="flex">
-                  <Button variant="ghost" iconOnly icon={ChevronUp} aria-label={t('common.moveUp')} disabled={index === 0} onClick={() => move(index, index - 1)} />
+                  <Button
+                    variant="ghost"
+                    iconOnly
+                    icon={ChevronUp}
+                    aria-label={t('common.moveUp')}
+                    tooltip={t('tips.courses.featureMoveUp')}
+                    disabled={index === 0} onClick={() => move(index, index - 1)} />
                   <Button
                     variant="ghost"
                     iconOnly
                     icon={ChevronDown}
                     aria-label={t('common.moveDown')}
+                    tooltip={t('tips.courses.featureMoveDown')}
                     disabled={index === fields.length - 1}
                     onClick={() => move(index, index + 1)}
                   />
-                  <Button variant="ghost" iconOnly icon={Trash2} aria-label={t('common.remove')} onClick={() => remove(index)} />
+                  <Button
+                    variant="ghost"
+                    iconOnly
+                    icon={Trash2}
+                    aria-label={t('common.remove')}
+                    tooltip={t('tips.courses.featureRemove')}
+                    onClick={() => remove(index)}
+                  />
                 </div>
               </div>
               {error && (
@@ -501,6 +534,7 @@ function HighlightsSection({ form }) {
         icon={Plus}
         className="mt-3"
         disabled={fields.length >= 20}
+        tooltip={t('tips.courses.addFeature')}
         onClick={() => append({ text: '', icon: 'check' })}
       >
         {t('courses.fields.addFeature')}
@@ -520,6 +554,7 @@ function FacebookSection({ form }) {
       <Field
         id="facebook_group_url"
         label={t('courses.fields.facebookGroupUrl')}
+        tip={t('tips.courses.facebookGroupUrl')}
         required
         hint={t('courses.fields.facebookGroupHint')}
         error={errors.facebook_group_url?.message}
@@ -536,7 +571,7 @@ function FacebookSection({ form }) {
   )
 }
 
-function PaymentFormSection({ form, formNo, settings }) {
+function PaymentFormSection({ form, formNo }) {
   const {
     control,
     register,
@@ -544,7 +579,6 @@ function PaymentFormSection({ form, formNo, settings }) {
   } = form
   const [showPreview, setShowPreview] = useState(false)
   const header = useWatch({ control, name: 'form_header_description' })
-  const defaultHeader = settings.data?.checkout?.default_form_header
 
   return (
     <Card
@@ -560,6 +594,7 @@ function PaymentFormSection({ form, formNo, settings }) {
       <Field
         id="form_header_description"
         label={t('courses.fields.formHeader')}
+        tip={t('tips.courses.formHeader')}
         hint={t('courses.fields.formHeaderHint')}
         error={errors.form_header_description?.message}
       >
@@ -585,6 +620,7 @@ function PaymentFormSection({ form, formNo, settings }) {
         className="mt-2"
         aria-expanded={showPreview}
         aria-controls="form-header-preview"
+        tooltip={t('tips.courses.formHeaderPreview')}
         onClick={() => setShowPreview((shown) => !shown)}
       >
         {showPreview ? t('common.hidePreview') : t('common.preview')}
@@ -593,15 +629,7 @@ function PaymentFormSection({ form, formNo, settings }) {
       {showPreview && (
         <div id="form-header-preview" className="mt-3">
           <p className="mb-2 text-sm text-fg-muted">{t('courses.fields.previewTitle')}</p>
-          {htmlText(header) ? (
-            <FormHeaderPanel html={header} />
-          ) : settings.isPending ? (
-            <Skeleton className="h-20" />
-          ) : defaultHeader ? (
-            <FormHeaderPanel html={defaultHeader} isDefault />
-          ) : (
-            <p className="text-fg-muted">{t('courses.fields.noDefaultHeader')}</p>
-          )}
+          {htmlText(header) ? <FormHeaderPanel html={header} /> : <p className="text-fg-muted">{t('courses.fields.noHeader')}</p>}
         </div>
       )}
 
@@ -610,6 +638,7 @@ function PaymentFormSection({ form, formNo, settings }) {
         className="mt-4"
         label={t('courses.fields.formActive')}
         hint={t('courses.fields.formActiveHint')}
+        tip={t('tips.courses.formActive')}
         {...register('form_is_active')}
       />
     </Card>
@@ -625,12 +654,12 @@ function PublishingSection({ form }) {
   return (
     <Card id="publishing" number="9" title={t('courses.sections.publishing')}>
       <div className="grid gap-4">
-        <Checkbox id="is_featured" label={t('courses.fields.featured')} {...register('is_featured')} />
+        <Checkbox id="is_featured" label={t('courses.fields.featured')} tip={t('tips.courses.featured')} {...register('is_featured')} />
         <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
-          <Field id="slug" label={t('common.slug')} hint={t('common.slugHint')} error={errors.slug?.message}>
+          <Field id="slug" label={t('common.slug')} tip={t('tips.courses.slug')} hint={t('common.slugHint')} error={errors.slug?.message}>
             <Input lang="en" {...register('slug')} {...describedBy('slug', { error: errors.slug, hint: true })} />
           </Field>
-          <Field id="sort_order" label={t('common.sortOrder')} error={errors.sort_order?.message}>
+          <Field id="sort_order" label={t('common.sortOrder')} tip={t('tips.courses.sortOrder')} error={errors.sort_order?.message}>
             <Input
               type="number"
               inputMode="numeric"

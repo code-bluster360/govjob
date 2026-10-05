@@ -8,7 +8,6 @@ use App\Models\Enrollment;
 use App\Models\FormResponse;
 use App\Models\PaymentMethod;
 use App\Models\User;
-use App\Services\SettingsService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -18,13 +17,12 @@ beforeEach(function () {
     Storage::fake('public');
 });
 
-it('renders checkout details with active payment methods and resolved header', function () {
-    app(SettingsService::class)->put(['checkout.default_form_header' => 'ডিফল্ট হেডার নির্দেশনা']);
-
+it('renders checkout details with active payment methods and the course form header', function () {
     $course = Course::factory()->create([
         'price' => 1200,
         'offer_price' => 1000,
     ]);
+    $course->paymentForm->update(['header_description' => '<p>Send the fee to the number below.</p>']);
 
     $method = PaymentMethod::factory()->create([
         'name' => 'bKash Personal',
@@ -39,7 +37,7 @@ it('renders checkout details with active payment methods and resolved header', f
     $response->assertOk()
         ->assertJsonPath('course.id', $course->id)
         ->assertJsonPath('expected_amount', 1000)
-        ->assertJsonPath('header_description', 'ডিফল্ট হেডার নির্দেশনা')
+        ->assertJsonPath('header_description', '<p>Send the fee to the number below.</p>')
         ->assertJsonCount(1, 'payment_methods')
         ->assertJsonPath('payment_methods.0.account_number', '01711000000');
 });

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Services\SettingsService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -36,12 +35,5 @@ class PaymentForm extends Model
     protected function formNo(): Attribute
     {
         return Attribute::get(fn () => $this->id);
-    }
-
-    /** The header shown at checkout: the course's own text, or the Settings default (architecture §6.8). */
-    public function resolvedHeaderDescription(): ?string
-    {
-        return $this->header_description
-            ?? app(SettingsService::class)->get('checkout.default_form_header');
     }
 }

@@ -22,7 +22,8 @@ import { formatNumber } from '../../lib/format.js'
 import { queryKeys } from '../../lib/queryKeys.js'
 import { IMAGE_TYPES, UPLOAD_LIMITS_KB } from '../../lib/uploads.js'
 
-const schema = z.object({
+// Built on use, not at import: t() returns English only once the /admin URL is active.
+const makeSchema = () => z.object({
   name: z.string().trim().min(1, t('validation.required')).max(100, t('validation.maxLength', { max: 100 })),
   designation: z.string().max(150, t('validation.maxLength', { max: 150 })),
   qualifications: z.array(z.string()).max(10),
@@ -52,7 +53,7 @@ export default function Teachers() {
       <PageHeader
         title={t('teachers.title')}
         actions={
-          <Button variant="gradient" icon={Plus} onClick={() => setEditing({})}>
+          <Button variant="gradient" icon={Plus} tooltip={t('tips.teachers.new')} onClick={() => setEditing({})}>
             {t('teachers.new')}
           </Button>
         }
@@ -88,7 +89,7 @@ export default function Teachers() {
                 <span>{t('teachers.courseCount', { count: formatNumber(teacher.courses_count ?? 0, { latin: true }) })}</span>
                 {!teacher.is_active && <Badge>{t('common.inactive')}</Badge>}
                 <span className="ml-auto flex gap-1">
-                  <Button variant="ghost" size="sm" icon={Pencil} aria-label={`${t('common.edit')}: ${teacher.name}`} onClick={() => setEditing({ teacher })}>
+                  <Button variant="ghost" size="sm" icon={Pencil} aria-label={`${t('common.edit')}: ${teacher.name}`} tooltip={t('tips.teachers.edit')} onClick={() => setEditing({ teacher })}>
                     {t('common.edit')}
                   </Button>
                   <Button
@@ -97,6 +98,7 @@ export default function Teachers() {
                     iconOnly
                     icon={Trash2}
                     aria-label={`${t('common.delete')}: ${teacher.name}`}
+                    tooltip={t('tips.teachers.delete')}
                     onClick={() => window.confirm(t('teachers.deleteConfirm', { name: teacher.name })) && remove.mutate(teacher)}
                   />
                 </span>
@@ -128,7 +130,7 @@ function TeacherForm({ teacher, onDone }) {
     clearErrors,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(makeSchema()),
     defaultValues: {
       name: teacher?.name ?? '',
       designation: teacher?.designation ?? '',
@@ -169,10 +171,10 @@ function TeacherForm({ teacher, onDone }) {
   return (
     <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => save.mutate(values))}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="teacher-name" label={t('teachers.name')} required error={errors.name?.message}>
+        <Field id="teacher-name" label={t('teachers.name')} tip={t('tips.teachers.name')} required error={errors.name?.message}>
           <Input autoFocus {...register('name')} {...describedBy('teacher-name', { error: errors.name })} />
         </Field>
-        <Field id="teacher-designation" label={t('teachers.designation')} error={errors.designation?.message}>
+        <Field id="teacher-designation" label={t('teachers.designation')} tip={t('tips.teachers.designation')} error={errors.designation?.message}>
           <Input
             placeholder={t('teachers.designationPlaceholder')}
             {...register('designation')}
@@ -181,7 +183,7 @@ function TeacherForm({ teacher, onDone }) {
         </Field>
       </div>
 
-      <Field id="teacher-qualifications" label={t('teachers.qualifications')} hint={t('teachers.qualificationsHint')} error={errors.qualifications?.message}>
+      <Field id="teacher-qualifications" label={t('teachers.qualifications')} tip={t('tips.teachers.qualifications')} hint={t('teachers.qualificationsHint')} error={errors.qualifications?.message}>
         <Controller
           name="qualifications"
           control={control}
@@ -191,7 +193,7 @@ function TeacherForm({ teacher, onDone }) {
         />
       </Field>
 
-      <Field id="teacher-bio" label={t('teachers.bio')} error={errors.bio?.message}>
+      <Field id="teacher-bio" label={t('teachers.bio')} tip={t('tips.teachers.bio')} error={errors.bio?.message}>
         <Controller
           name="bio"
           control={control}
@@ -201,7 +203,7 @@ function TeacherForm({ teacher, onDone }) {
         />
       </Field>
 
-      <Field id="teacher-photo" label={t('teachers.photo')} hint={t('teachers.photoHint')} error={errors.photo?.message}>
+      <Field id="teacher-photo" label={t('teachers.photo')} tip={t('tips.teachers.photo')} hint={t('teachers.photoHint')} error={errors.photo?.message}>
         <Controller
           name="photo"
           control={control}
@@ -218,14 +220,22 @@ function TeacherForm({ teacher, onDone }) {
             />
           )}
         />
-        {teacher?.photo_url && !photo && <Checkbox id="teacher-remove-photo" className="mt-2" label={t('common.remove')} {...register('remove_photo')} />}
+        {teacher?.photo_url && !photo && (
+          <Checkbox
+            id="teacher-remove-photo"
+            className="mt-2"
+            label={t('teachers.removePhoto')}
+            tip={t('tips.teachers.removePhoto')}
+            {...register('remove_photo')}
+          />
+        )}
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:items-end">
-        <Field id="teacher-order" label={t('common.sortOrder')} error={errors.sort_order?.message}>
+        <Field id="teacher-order" label={t('common.sortOrder')} tip={t('tips.teachers.sortOrder')} error={errors.sort_order?.message}>
           <Input type="number" min="0" inputMode="numeric" {...register('sort_order')} {...describedBy('teacher-order', { error: errors.sort_order })} />
         </Field>
-        <Checkbox id="teacher-active" label={t('common.active')} {...register('is_active')} />
+        <Checkbox id="teacher-active" label={t('common.active')} tip={t('tips.teachers.active')} {...register('is_active')} />
       </div>
 
       <div className="flex justify-end gap-3">

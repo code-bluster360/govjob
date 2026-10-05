@@ -1,4 +1,5 @@
 import { CircleAlert } from 'lucide-react'
+import { InfoTip } from './Tooltip.jsx'
 
 /** aria props linking an input to its hint/error text. */
 export function describedBy(id, { error, hint } = {}) {
@@ -12,19 +13,23 @@ export function describedBy(id, { error, hint } = {}) {
 /**
  * Label above, control, then hint or error below (theme.md §5.4).
  * Pass the same id to the control and spread describedBy(id, { error, hint }) on it.
+ * tip: optional longer explanation, shown in a tooltip from an (i) button after the label.
  */
-export default function Field({ id, label, required = false, hint, error, className = '', children }) {
+export default function Field({ id, label, required = false, hint, tip, error, className = '', children }) {
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-fg-2">
-          {label}
-          {required && (
-            <span className="text-danger" aria-hidden="true">
-              {' '}*
-            </span>
-          )}
-        </label>
+        <div className="mb-1.5 flex items-center gap-1">
+          <label htmlFor={id} className="block text-sm font-medium text-fg-2">
+            {label}
+            {required && (
+              <span className="text-danger" aria-hidden="true">
+                {' '}*
+              </span>
+            )}
+          </label>
+          <InfoTip text={tip} />
+        </div>
       )}
       {children}
       {error ? (

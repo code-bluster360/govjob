@@ -1,9 +1,11 @@
+import { isAdminPath } from '../lang/locale.js'
+
 // All number, money and date formatting (theme.md §3.2).
-// Public pages use Bangla digits; the admin panel and identifiers use Latin digits.
+// Public pages use Bangla digits; identifiers use Latin digits; the admin panel is fully English.
 
 const TIME_ZONE = 'Asia/Dhaka'
 
-const locale = (latin) => (latin ? 'bn-BD-u-nu-latn' : 'bn-BD')
+const locale = (latin) => (isAdminPath() ? 'en-GB' : latin ? 'bn-BD-u-nu-latn' : 'bn-BD')
 
 const numberFormats = {
   bn: new Intl.NumberFormat(locale(false)),
@@ -12,13 +14,13 @@ const numberFormats = {
 
 export function formatNumber(value, { latin = false } = {}) {
   if (value === null || value === undefined || value === '') return ''
-  return numberFormats[latin ? 'latin' : 'bn'].format(Number(value))
+  return numberFormats[latin || isAdminPath() ? 'latin' : 'bn'].format(Number(value))
 }
 
 /** ৳৪,৫০০ on public pages, ৳ 4,500 in the admin panel. */
 export function formatMoney(amount, { latin = false } = {}) {
   if (amount === null || amount === undefined || amount === '') return ''
-  return latin ? `৳ ${formatNumber(amount, { latin })}` : `৳${formatNumber(amount)}`
+  return latin || isAdminPath() ? `৳ ${formatNumber(amount, { latin: true })}` : `৳${formatNumber(amount)}`
 }
 
 export const formatTaka = formatMoney

@@ -6,6 +6,7 @@ import { archiveCourse, listCourses } from '../../../api/admin.js'
 import Badge from '../../../components/ui/Badge.jsx'
 import Button, { ButtonLink } from '../../../components/ui/Button.jsx'
 import { Input, Select } from '../../../components/ui/inputs.jsx'
+import Tooltip from '../../../components/ui/Tooltip.jsx'
 import PageHeader from '../../../components/ui/PageHeader.jsx'
 import { EmptyState, ErrorState, SkeletonList } from '../../../components/ui/states.jsx'
 import { t } from '../../../lang/bn.js'
@@ -55,7 +56,7 @@ export default function CourseList() {
       <PageHeader
         title={t('courses.title')}
         actions={
-          <ButtonLink to="/admin/courses/new" variant="gradient" icon={Plus}>
+          <ButtonLink to="/admin/courses/new" variant="gradient" icon={Plus} tooltip={t('tips.courses.new')}>
             {t('courses.new')}
           </ButtonLink>
         }
@@ -78,21 +79,18 @@ export default function CourseList() {
             placeholder={t('courses.searchPlaceholder')}
             className="min-w-0"
           />
-          <Button type="submit" variant="secondary" iconOnly icon={Search} aria-label={t('common.search')} />
+          <Button type="submit" variant="secondary" iconOnly icon={Search} aria-label={t('common.search')} tooltip={t('tips.courses.search')} />
         </form>
-        <Select
-          aria-label={t('courses.columns.status')}
-          value={status}
-          onChange={(event) => update({ status: event.target.value })}
-          className="sm:w-48"
-        >
-          <option value="">{t('courses.allStatuses')}</option>
-          {['published', 'draft'].map((value) => (
-            <option key={value} value={value}>
-              {t(`courses.status.${value}`)}
-            </option>
-          ))}
-        </Select>
+        <Tooltip content={t('tips.courses.statusFilter')} className="w-full sm:w-48">
+          <Select aria-label={t('courses.columns.status')} value={status} onChange={(event) => update({ status: event.target.value })}>
+            <option value="">{t('courses.allStatuses')}</option>
+            {['published', 'draft'].map((value) => (
+              <option key={value} value={value}>
+                {t(`courses.status.${value}`)}
+              </option>
+            ))}
+          </Select>
+        </Tooltip>
       </div>
 
       {courses.isPending ? (
@@ -163,6 +161,7 @@ export default function CourseList() {
                           size="sm"
                           icon={Pencil}
                           aria-label={`${t('common.edit')}: ${course.title}`}
+                          tooltip={t('tips.courses.edit')}
                         >
                           {t('common.edit')}
                         </ButtonLink>
@@ -172,7 +171,7 @@ export default function CourseList() {
                           iconOnly
                           icon={Archive}
                           aria-label={`${t('courses.archive')}: ${course.title}`}
-                          title={t('courses.archive')}
+                          tooltip={t('tips.courses.archive')}
                           disabled={archive.isPending}
                           onClick={() => window.confirm(t('courses.archiveConfirm', { title: course.title })) && archive.mutate(course)}
                         />

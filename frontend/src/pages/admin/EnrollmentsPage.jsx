@@ -5,6 +5,7 @@ import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import { Input, Select } from '../../components/ui/inputs.jsx'
+import Tooltip from '../../components/ui/Tooltip.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states.jsx'
 import { toast } from '../../components/ui/Toaster.jsx'
@@ -66,7 +67,7 @@ export default function EnrollmentsPage() {
 
     try {
       await updateFbJoined(id, nextStatus)
-      toast.success(t('adminEnrollments.toggleFbJoined'))
+      toast.success(t('adminEnrollments.fbUpdated'))
     } catch {
       // Revert on error
       setEnrollmentsData((prev) => {
@@ -93,32 +94,33 @@ export default function EnrollmentsPage() {
       {/* Filter and Search Bar */}
       <Card className="mb-6 p-4">
         <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-3">
-          <div className="min-w-60 flex-1">
+          <Tooltip content={t('tips.enrollments.search')} className="min-w-60 flex-1">
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('adminEnrollments.searchPlaceholder')}
+              aria-label={t('adminEnrollments.searchPlaceholder')}
             />
-          </div>
+          </Tooltip>
 
-          <div className="w-48">
-            <Select value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1) }}>
-              <option value="">সকল কোর্স</option>
+          <Tooltip content={t('tips.enrollments.course')} className="w-48">
+            <Select aria-label={t('adminEnrollments.thCourse')} value={courseFilter} onChange={(e) => { setCourseFilter(e.target.value); setPage(1) }}>
+              <option value="">{t('adminEnrollments.allCourses')}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
             </Select>
-          </div>
+          </Tooltip>
 
-          <div className="w-44">
-            <Select value={fbFilter} onChange={(e) => { setFbFilter(e.target.value); setPage(1) }}>
+          <Tooltip content={t('tips.enrollments.fbFilter')} className="w-44">
+            <Select aria-label={t('adminEnrollments.filterFb')} value={fbFilter} onChange={(e) => { setFbFilter(e.target.value); setPage(1) }}>
               <option value="">{t('adminEnrollments.allFb')}</option>
               <option value="true">{t('adminEnrollments.fbJoinedOnly')}</option>
               <option value="false">{t('adminEnrollments.fbPendingOnly')}</option>
             </Select>
-          </div>
+          </Tooltip>
 
-          <Button type="submit" variant="secondary" icon={Search}>
+          <Button type="submit" variant="secondary" icon={Search} tooltip={t('tips.enrollments.searchButton')}>
             {t('common.search')}
           </Button>
         </form>
@@ -128,7 +130,7 @@ export default function EnrollmentsPage() {
       {error && <ErrorState message={error} onRetry={loadList} />}
 
       {!loading && !error && items.length === 0 && (
-        <EmptyState icon={Users} title="কোনো ভর্তি তথ্য পাওয়া যায়নি।" />
+        <EmptyState icon={Users} title={t('adminEnrollments.empty')} />
       )}
 
       {!loading && !error && items.length > 0 && (
@@ -149,7 +151,7 @@ export default function EnrollmentsPage() {
               {items.map((row) => (
                 <tr key={row.id} className="transition-colors hover:bg-surface-2/50">
                   <td className="px-4 py-3 whitespace-nowrap text-xs text-fg-muted">
-                    {formatDate(row.enrolled_at)}
+                    {formatDate(row.enrolled_at, { withTime: true })}
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-semibold text-fg">{row.user?.name}</div>
@@ -164,7 +166,7 @@ export default function EnrollmentsPage() {
                         className="inline-flex items-center gap-1 text-xs text-secondary-400 hover:underline"
                       >
                         <ExternalLink className="size-3" />
-                        <span>ফেসবুক আইডি</span>
+                        <span>{t('adminEnrollments.facebookProfile')}</span>
                       </a>
                     ) : (
                       <span className="text-xs text-fg-muted">—</span>
@@ -174,16 +176,20 @@ export default function EnrollmentsPage() {
                     {row.course?.title}
                   </td>
                   <td className="px-4 py-3 text-xs">
-                    <Badge variant={row.source === 'free' ? 'neutral' : row.source === 'manual' ? 'warning' : 'success'}>
-                      {row.source}
-                    </Badge>
+                    <Tooltip content={t(`tips.enrollments.source.${row.source}`)}>
+                      <Badge tone={row.source === 'free' ? 'muted' : row.source === 'manual' ? 'warning' : 'success'}>
+                        {t(`adminEnrollments.sources.${row.source}`)}
+                      </Badge>
+                    </Tooltip>
                   </td>
                   <td className="px-4 py-3 font-bold text-primary-400">
                     {formatTaka(row.paid_amount)}
                   </td>
                   <td className="px-4 py-3 text-center">
+                    <Tooltip content={row.fb_joined ? t('tips.enrollments.fbJoined') : t('tips.enrollments.fbNotJoined')}>
                     <button
                       type="button"
+                      aria-label={`${t('adminEnrollments.toggleFbJoined')}: ${row.user?.name ?? ''}`}
                       onClick={() => handleToggleFb(row.id, row.fb_joined)}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                         row.fb_joined
@@ -203,6 +209,7 @@ export default function EnrollmentsPage() {
                         </>
                       )}
                     </button>
+                    </Tooltip>
                   </td>
                 </tr>
               ))}

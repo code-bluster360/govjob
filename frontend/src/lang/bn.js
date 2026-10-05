@@ -1,5 +1,9 @@
+import en from './en.js'
+import { isAdminPath } from './locale.js'
+
 // Every user-facing UI string (Bangla). Look strings up with t('group.key'),
 // with {name}-style placeholders: t('admin.welcome', { name: 'Rahim' }).
+// Inside the admin panel t() reads the English strings in en.js first.
 const bn = {
   brand: {
     name: 'GovJob',
@@ -39,6 +43,7 @@ const bn = {
     hidePassword: 'পাসওয়ার্ড লুকান',
     backToSite: 'সাইটে যান',
     confirmDelete: 'আপনি কি নিশ্চিত? এটি আর ফিরিয়ে আনা যাবে না।',
+    moreInfo: 'আরও তথ্য',
   },
   errors: {
     generic: 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
@@ -49,6 +54,8 @@ const bn = {
     notFoundHint: 'লিংকটি ভুল অথবা পাতাটি সরিয়ে ফেলা হয়েছে।',
     forbidden: 'এই পাতা দেখার অনুমতি আপনার নেই।',
     goHome: 'হোম পেজে যান',
+    unexpected: 'একটি অপ্রত্যাশিত সমস্যা দেখা দিয়েছে। অনুগ্রহ করে পুনরায় চেষ্টা করুন।',
+    reload: 'রিলোড দিন',
   },
   validation: {
     required: 'এই ঘরটি পূরণ করুন।',
@@ -254,12 +261,12 @@ const bn = {
       formNo: 'ফর্ম নং #{no}',
       formNoPending: 'সংরক্ষণের পর ফর্ম নম্বর তৈরি হবে',
       formHeader: 'ফর্ম হেডার বিবরণ',
-      formHeaderHint: 'এই নির্দেশনা কোর্সের পেমেন্ট ফর্মের উপরে দেখানো হবে। খালি রাখলে সেটিংসের ডিফল্ট নির্দেশনা দেখানো হবে।',
+      formHeaderHint: 'এই নির্দেশনা কোর্সের পেমেন্ট ফর্মের উপরে দেখানো হবে। খালি রাখলে কোনো নির্দেশনা দেখানো হবে না।',
       formActive: 'ফর্ম চালু আছে',
       formActiveHint: 'বন্ধ থাকলে শিক্ষার্থীরা এই কোর্সের পেমেন্ট ফর্ম জমা দিতে পারবে না।',
       featured: 'ফিচার্ড কোর্স (হোম পেজে দেখাবে)',
       previewTitle: 'শিক্ষার্থীরা যেভাবে দেখবে',
-      noDefaultHeader: 'সেটিংসে কোনো ডিফল্ট নির্দেশনা নেই।',
+      noHeader: 'কোনো নির্দেশনা লেখা হয়নি।',
     },
     featureIcons: {
       live: 'লাইভ ক্লাস',
@@ -309,6 +316,7 @@ const bn = {
     updated: 'শিক্ষকের তথ্য হালনাগাদ হয়েছে।',
     deleted: 'শিক্ষক মুছে ফেলা হয়েছে।',
     deleteConfirm: '"{name}" কে মুছে ফেলবেন?',
+    removePhoto: 'বর্তমান ছবি মুছে ফেলুন',
   },
   settings: {
     title: 'সেটিংস',
@@ -349,10 +357,6 @@ const bn = {
       address: 'ঠিকানা',
       facebookPage: 'ফেসবুক পেজ লিংক',
       youtube: 'ইউটিউব চ্যানেল লিংক',
-    },
-    formHeader: {
-      title: 'ডিফল্ট পেমেন্ট ফর্ম হেডার',
-      hint: 'যেসব কোর্সের নিজস্ব ফর্ম হেডার বিবরণ নেই, তাদের পেমেন্ট ফর্মের উপরে এটি দেখানো হবে।',
     },
     policies: {
       title: 'পলিসি ও নীতিমালা',
@@ -455,13 +459,10 @@ const bn = {
     loginToBuy: 'কোর্সটি কিনতে লগইন করুন',
   },
   checkout: {
+    paymentMethod: 'যে মাধ্যমে টাকা পাঠিয়েছেন',
+    choosePaymentMethod: 'মাধ্যম বাছাই করুন (বিকাশ / নগদ / রকেট)',
     title: 'কোর্স চেকআউট',
     subtitle: 'নিচের ধাপগুলো অনুসরণ করে নির্ধারিত ফি পরিশোধ করুন ও পেমেন্ট আবেদন জমা দিন।',
-    paymentGuideline: 'পেমেন্ট নির্দেশিকা',
-    step1: '১. নিচে প্রদত্ত যেকোনো একটি পেমেন্ট মাধ্যমে নির্দিষ্ট নম্বরে ফি Send Money করুন।',
-    step2: '২. যে নম্বর থেকে টাকা পাঠিয়েছেন এবং পেমেন্টের TrxID ফর্মে লিখুন।',
-    step3: '৩. আপনি বাস্তবে কত টাকা পাঠিয়েছেন তা লিখুন এবং ট্রানজেকশনের পরিষ্কার স্ক্রিনশট আপলোড করুন।',
-    sendMoneyNotice: 'শুধুমাত্র Send Money করুন (মার্চেন্ট হলে Make Payment / এজেন্ট হলে Cash Out)।',
     receivingNumber: 'টাকা পাঠানোর নম্বর',
     accountType: 'অ্যাকাউন্টের ধরন',
     instructions: 'নির্দেশনা',
@@ -659,8 +660,16 @@ const bn = {
   },
 }
 
+const lookup = (dictionary, key) => key.split('.').reduce((node, part) => node?.[part], dictionary)
+
 export function t(key, params) {
-  const value = key.split('.').reduce((node, part) => node?.[part], bn)
+  const admin = isAdminPath()
+  let value = admin ? lookup(en, key) : undefined
+
+  if (typeof value !== 'string') {
+    if (admin && import.meta.env.DEV) console.warn(`Missing English translation: ${key}`)
+    value = lookup(bn, key)
+  }
 
   if (typeof value !== 'string') {
     if (import.meta.env.DEV) console.warn(`Missing translation: ${key}`)

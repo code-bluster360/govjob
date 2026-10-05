@@ -16,18 +16,20 @@ import { getDashboardStats, listPaymentMethods } from '../../api/admin.js'
 import { ButtonLink } from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
+import { InfoTip } from '../../components/ui/Tooltip.jsx'
 import { Skeleton } from '../../components/ui/states.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { t } from '../../lang/bn.js'
 import { formatNumber, formatTaka } from '../../lib/format.js'
 import { queryKeys } from '../../lib/queryKeys.js'
 
-function StatCard({ icon: Icon, label, value, loading, color = 'text-primary-400' }) {
+function StatCard({ icon: Icon, label, tip, value, loading, color = 'text-primary-400' }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="flex items-center gap-2 text-sm text-fg-2">
         <Icon className={`size-5 ${color}`} aria-hidden="true" />
         {label}
+        <InfoTip text={tip} className="ml-auto" />
       </div>
       {loading ? (
         <Skeleton className="mt-2 h-9 w-20" />
@@ -75,7 +77,7 @@ export default function Dashboard() {
         <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4">
           <CircleAlert className="size-6 shrink-0 text-warning" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-fg">{t('admin.quick.noActiveMethod')}</p>
-          <ButtonLink to="/admin/settings" variant="secondary" size="sm" icon={Wallet}>
+          <ButtonLink to="/admin/settings" variant="secondary" size="sm" icon={Wallet} tooltip={t('tips.dashboard.setupPayments')}>
             {t('admin.quick.setupPayments')}
           </ButtonLink>
         </div>
@@ -87,6 +89,7 @@ export default function Dashboard() {
           icon={Clock}
           color="text-warning"
           label={t('admin.stats.pendingPayments')}
+          tip={t('tips.dashboard.pendingPayments')}
           value={stats?.pending_payments}
           loading={statsQuery.isPending}
         />
@@ -94,6 +97,7 @@ export default function Dashboard() {
           icon={Users}
           color="text-primary-400"
           label={t('admin.stats.totalEnrollments')}
+          tip={t('tips.dashboard.totalEnrollments')}
           value={stats?.total_enrollments}
           loading={statsQuery.isPending}
         />
@@ -101,6 +105,7 @@ export default function Dashboard() {
           icon={CheckCircle}
           color="text-secondary-400"
           label={t('admin.stats.pendingFb')}
+          tip={t('tips.dashboard.pendingFb')}
           value={stats?.pending_fb_joined}
           loading={statsQuery.isPending}
         />
@@ -109,6 +114,7 @@ export default function Dashboard() {
             icon={BadgeDollarSign}
             color="text-accent-400"
             label={t('admin.stats.revenue')}
+          tip={t('tips.dashboard.revenue')}
             value={stats?.total_revenue != null ? formatTaka(stats.total_revenue) : '—'}
             loading={statsQuery.isPending}
           />
@@ -116,12 +122,14 @@ export default function Dashboard() {
         <StatCard
           icon={BookOpen}
           label={t('admin.stats.courses')}
+          tip={t('tips.dashboard.courses')}
           value={stats?.total_courses}
           loading={statsQuery.isPending}
         />
         <StatCard
           icon={Wallet}
           label={t('admin.stats.paymentMethods')}
+          tip={t('tips.dashboard.paymentMethods')}
           value={usableMethods}
           loading={methods.isPending}
         />
@@ -130,21 +138,21 @@ export default function Dashboard() {
       {/* Quick Action Cards */}
       <Card title={t('admin.quick.title')} className="mt-6">
         <div className="flex flex-wrap gap-3">
-          <ButtonLink to="/admin/form-responses" variant="gradient" icon={FileCheck2}>
+          <ButtonLink to="/admin/form-responses" variant="gradient" icon={FileCheck2} tooltip={t('tips.nav.formResponses')}>
             {t('admin.nav.formResponses')}
           </ButtonLink>
-          <ButtonLink to="/admin/enrollments" variant="secondary" icon={Users}>
+          <ButtonLink to="/admin/enrollments" variant="secondary" icon={Users} tooltip={t('tips.nav.enrollments')}>
             {t('admin.nav.enrollments')}
           </ButtonLink>
           {isAdmin && (
             <>
-              <ButtonLink to="/admin/courses/new" variant="secondary" icon={Plus}>
+              <ButtonLink to="/admin/courses/new" variant="secondary" icon={Plus} tooltip={t('tips.courses.new')}>
                 {t('admin.quick.newCourse')}
               </ButtonLink>
-              <ButtonLink to="/admin/reports" variant="secondary" icon={BadgeDollarSign}>
+              <ButtonLink to="/admin/reports" variant="secondary" icon={BadgeDollarSign} tooltip={t('tips.nav.reports')}>
                 {t('admin.nav.reports')}
               </ButtonLink>
-              <ButtonLink to="/admin/settings" variant="secondary" icon={Settings}>
+              <ButtonLink to="/admin/settings" variant="secondary" icon={Settings} tooltip={t('tips.dashboard.setupPayments')}>
                 {t('admin.quick.setupPayments')}
               </ButtonLink>
             </>

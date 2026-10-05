@@ -150,13 +150,12 @@ describe('payment methods', function () {
 });
 
 describe('settings', function () {
-    it('updates contact details and the default form header', function () {
+    it('updates contact details', function () {
         $this->putJson('/api/v1/admin/settings', [
             'contact' => ['email' => 'monirbuetbd@gmail.com', 'phone' => '01712345678'],
-            'checkout' => ['default_form_header' => '<p>ডিফল্ট</p><iframe src="x"></iframe>'],
         ])->assertOk()
             ->assertJsonPath('contact.email', 'monirbuetbd@gmail.com')
-            ->assertJsonPath('checkout.default_form_header', '<p>ডিফল্ট</p>');
+            ->assertJsonMissingPath('checkout');
 
         $this->getJson('/api/v1/admin/settings')
             ->assertOk()

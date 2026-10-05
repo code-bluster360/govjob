@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react'
 import { downloadEnrollmentReportCsv, getEnrollmentReport, listCourses } from '../../api/admin.js'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import Field from '../../components/ui/Field.jsx'
 import { Input, Select } from '../../components/ui/inputs.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states.jsx'
 import { toast } from '../../components/ui/Toaster.jsx'
+import { InfoTip } from '../../components/ui/Tooltip.jsx'
 import { t } from '../../lang/bn.js'
-import { formatDate, formatTaka } from '../../lib/format.js'
+import { formatDate, formatNumber, formatTaka } from '../../lib/format.js'
 
 export default function ReportsPage() {
   const [courses, setCourses] = useState([])
@@ -60,9 +62,9 @@ export default function ReportsPage() {
       if (to) params.to = to
 
       await downloadEnrollmentReportCsv(params)
-      toast.success('CSV রিপোর্ট সফলভাবে ডাউনলোড হয়েছে!')
+      toast.success(t('adminReports.downloaded'))
     } catch {
-      toast.error('ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।')
+      toast.error(t('adminReports.downloadFailed'))
     } finally {
       setDownloading(false)
     }
@@ -77,12 +79,13 @@ export default function ReportsPage() {
       <PageHeader
         title={t('adminReports.title')}
         description={t('adminReports.subtitle')}
-        action={
+        actions={
           <Button
             variant="gradient"
             onClick={handleDownloadCsv}
             disabled={downloading || totalCount === 0}
             icon={Download}
+            tooltip={t('tips.reports.exportCsv')}
           >
             {downloading ? t('common.loading') : t('adminReports.exportCsv')}
           </Button>
@@ -92,36 +95,25 @@ export default function ReportsPage() {
       {/* Date & Course Filter Bar */}
       <Card className="mb-6 p-4">
         <form onSubmit={handleFilterSubmit} className="flex flex-wrap items-end gap-4">
-          <div className="w-44">
-            <label className="mb-1 block text-xs font-medium text-fg-muted">{t('adminReports.dateFrom')}</label>
-            <Input
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
-          </div>
+          <Field id="report-from" label={t('adminReports.dateFrom')} tip={t('tips.reports.dateFrom')} className="w-44">
+            <Input id="report-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </Field>
 
-          <div className="w-44">
-            <label className="mb-1 block text-xs font-medium text-fg-muted">{t('adminReports.dateTo')}</label>
-            <Input
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
-          </div>
+          <Field id="report-to" label={t('adminReports.dateTo')} tip={t('tips.reports.dateTo')} className="w-44">
+            <Input id="report-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          </Field>
 
-          <div className="w-52">
-            <label className="mb-1 block text-xs font-medium text-fg-muted">{t('adminReports.filterCourse')}</label>
-            <Select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
+          <Field id="report-course" label={t('adminReports.filterCourse')} tip={t('tips.reports.course')} className="w-52">
+            <Select id="report-course" value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)}>
               <option value="">{t('adminReports.allCourses')}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
             </Select>
-          </div>
+          </Field>
 
-          <Button type="submit" variant="secondary" icon={Search}>
-            ফিল্টার করুন
+          <Button type="submit" variant="secondary" icon={Search} tooltip={t('tips.reports.applyFilter')}>
+            {t('adminReports.applyFilter')}
           </Button>
         </form>
       </Card>
@@ -132,6 +124,7 @@ export default function ReportsPage() {
           <div className="flex items-center gap-2 text-sm text-fg-muted">
             <BadgeDollarSign className="size-5 text-accent-400" />
             <span>{t('adminReports.totalRevenue')}</span>
+            <InfoTip text={t('tips.reports.totalRevenue')} />
           </div>
           <div className="mt-2 font-display text-3xl font-bold text-accent-400">
             {formatTaka(totalAmount)}
@@ -142,9 +135,10 @@ export default function ReportsPage() {
           <div className="flex items-center gap-2 text-sm text-fg-muted">
             <Users className="size-5 text-primary-400" />
             <span>{t('adminReports.totalEnrollments')}</span>
+            <InfoTip text={t('tips.reports.totalEnrollments')} />
           </div>
           <div className="mt-2 font-display text-3xl font-bold text-fg">
-            {totalCount} জন
+            {formatNumber(totalCount)}
           </div>
         </div>
       </div>
@@ -153,7 +147,7 @@ export default function ReportsPage() {
       {error && <ErrorState message={error} onRetry={loadReport} />}
 
       {!loading && !error && rows.length === 0 && (
-        <EmptyState icon={FileSpreadsheet} title="নির্বাচিত সময়সীমার মধ্যে কোনো ভর্তি পাওয়া যায়নি।" />
+        <EmptyState icon={FileSpreadsheet} title={t('adminReports.empty')} />
       )}
 
       {!loading && !error && rows.length > 0 && (
@@ -161,13 +155,13 @@ export default function ReportsPage() {
           <table className="w-full text-left text-sm text-fg">
             <thead className="border-b border-line bg-surface-2 text-xs uppercase text-fg-muted">
               <tr>
-                <th className="px-4 py-3">আইডি</th>
-                <th className="px-4 py-3">তারিখ ও সময়</th>
-                <th className="px-4 py-3">শিক্ষার্থী</th>
-                <th className="px-4 py-3">মোবাইল</th>
-                <th className="px-4 py-3">কোর্স</th>
-                <th className="px-4 py-3">মাধ্যম</th>
-                <th className="px-4 py-3">পরিশোধিত টাকা</th>
+                <th className="px-4 py-3">{t('adminReports.thId')}</th>
+                <th className="px-4 py-3">{t('adminReports.thDate')}</th>
+                <th className="px-4 py-3">{t('adminReports.thStudent')}</th>
+                <th className="px-4 py-3">{t('adminReports.thMobile')}</th>
+                <th className="px-4 py-3">{t('adminReports.thCourse')}</th>
+                <th className="px-4 py-3">{t('adminReports.thSource')}</th>
+                <th className="px-4 py-3">{t('adminReports.thPaid')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -175,12 +169,12 @@ export default function ReportsPage() {
                 <tr key={row.id} className="transition-colors hover:bg-surface-2/50">
                   <td className="px-4 py-3 font-mono text-xs text-fg-muted">#{row.id}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-xs text-fg-muted">
-                    {formatDate(row.enrolled_at)}
+                    {formatDate(row.enrolled_at, { withTime: true })}
                   </td>
                   <td className="px-4 py-3 font-semibold text-fg">{row.user?.name}</td>
                   <td className="px-4 py-3 font-mono text-xs text-fg-muted">{row.user?.mobile}</td>
                   <td className="px-4 py-3 font-medium text-fg">{row.course?.title}</td>
-                  <td className="px-4 py-3 text-xs capitalize text-fg-muted">{row.source}</td>
+                  <td className="px-4 py-3 text-xs text-fg-muted">{t(`adminEnrollments.sources.${row.source}`)}</td>
                   <td className="px-4 py-3 font-bold text-accent-400">{formatTaka(row.paid_amount)}</td>
                 </tr>
               ))}

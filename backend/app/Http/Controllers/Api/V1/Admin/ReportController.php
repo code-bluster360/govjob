@@ -32,7 +32,7 @@ class ReportController extends Controller
                 // Write UTF-8 BOM
                 fwrite($handle, "\xEF\xBB\xBF");
 
-                fputcsv($handle, ['আইডি', 'তারিখ ও সময়', 'শিক্ষার্থীর নাম', 'মোবাইল', 'কোর্স', 'মাধ্যম', 'পরিশোধিত টাকা', 'FB জয়েন']);
+                fputcsv($handle, [__('govjob.admin.csv.id'), __('govjob.admin.csv.date'), __('govjob.admin.csv.student'), __('govjob.admin.csv.mobile'), __('govjob.admin.csv.course'), __('govjob.admin.csv.source'), __('govjob.admin.csv.paid'), __('govjob.admin.csv.fb_joined')]);
 
                 $query->chunk(200, function ($rows) use ($handle) {
                     foreach ($rows as $row) {
@@ -44,7 +44,7 @@ class ReportController extends Controller
                             $row->course?->title,
                             $row->source->value,
                             $row->paid_amount,
-                            $row->fb_joined ? 'হ্যাঁ' : 'না',
+                            $row->fb_joined ? __('govjob.admin.csv.yes') : __('govjob.admin.csv.no'),
                         ]);
                     }
                 });

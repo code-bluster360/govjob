@@ -56,7 +56,7 @@ class EnrollmentController extends Controller
         );
 
         return response()->json([
-            'message' => 'ফেসবুক গ্রুপ জয়েন স্ট্যাটাস আপডেট হয়েছে।',
+            'message' => __('govjob.admin.fb_joined_updated'),
             'data' => $updated,
         ]);
     }

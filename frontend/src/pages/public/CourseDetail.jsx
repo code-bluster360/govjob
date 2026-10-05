@@ -203,33 +203,6 @@ export default function CourseDetail() {
             </div>
           </div>
 
-          {/* Highlights List (theme.md §5.7) */}
-          {course.features && course.features.length > 0 && (
-            <Card className="p-6">
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-fg sm:text-xl">
-                <Sparkles className="size-5 text-accent-400" aria-hidden="true" />
-                <span>{t('courseDetail.highlights')}</span>
-              </h2>
-
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {course.features.map((feature, index) => {
-                  const IconComponent = FEATURE_ICON_COMPONENTS[feature.icon] ?? FEATURE_ICON_COMPONENTS.check
-                  return (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-3"
-                    >
-                      <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-950 text-primary-400 border border-primary-900">
-                        <IconComponent className="size-4.5 stroke-[2]" aria-hidden="true" />
-                      </div>
-                      <span className="text-sm font-medium text-fg">{feature.text}</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </Card>
-          )}
-
           {/* Description */}
           {course.description && (
             <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
@@ -274,37 +247,7 @@ export default function CourseDetail() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {course.teachers.map((teacher) => (
-                  <Card key={teacher.id} className="p-5 flex items-start gap-4">
-                    <Avatar
-                      name={teacher.name}
-                      src={teacher.photo_url}
-                      size="size-14"
-                      className="shrink-0 rounded-2xl"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-display text-base font-bold text-fg truncate">
-                        {teacher.name}
-                      </h4>
-                      {teacher.designation && (
-                        <p className="text-xs font-medium text-primary-400 mt-0.5">
-                          {teacher.designation}
-                        </p>
-                      )}
-
-                      {teacher.qualifications && teacher.qualifications.length > 0 && (
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {teacher.qualifications.map((q, idx) => (
-                            <span
-                              key={idx}
-                              className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-xs text-fg-2"
-                            >
-                              {q}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </Card>
+                  <TeacherCard key={teacher.id} teacher={teacher} />
                 ))}
               </div>
             </div>
@@ -483,6 +426,27 @@ export default function CourseDetail() {
                   <span>নিরাপদ ম্যানুয়াল পেমেন্ট ভেরিফিকেশন</span>
                 </div>
               </div>
+
+              {/* Course highlights, repeated under the buy button */}
+              {course.features?.length > 0 && (
+                <div className="mt-5 border-t border-line pt-4">
+                  <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-fg">
+                    <Sparkles className="size-4 text-accent-400" aria-hidden="true" />
+                    {t('courseDetail.highlights')}
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {course.features.map((feature, index) => {
+                      const IconComponent = FEATURE_ICON_COMPONENTS[feature.icon] ?? FEATURE_ICON_COMPONENTS.check
+                      return (
+                        <li key={index} className="flex items-start gap-2.5 text-sm text-fg-2">
+                          <IconComponent className="mt-1 size-4 shrink-0 text-primary-400" aria-hidden="true" />
+                          <span>{feature.text}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
             </Card>
           </div>
         </div>
@@ -554,5 +518,34 @@ export default function CourseDetail() {
         </div>
       </div>
     </div>
+  )
+}
+
+/** Teacher card: full-width photo, then name and bio (bio HTML is sanitized by the API). */
+function TeacherCard({ teacher }) {
+  return (
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      {teacher.photo_url ? (
+        <img
+          src={teacher.photo_url}
+          alt={teacher.name}
+          loading="lazy"
+          className="aspect-square w-full bg-surface-3 object-cover object-top"
+        />
+      ) : (
+        <div className="grid aspect-square w-full place-items-center bg-surface-2">
+          <Avatar name={teacher.name} className="size-24 text-3xl" />
+        </div>
+      )}
+
+      <div className="flex flex-1 flex-col gap-3 p-5 text-center">
+        <div>
+          <h3 className="font-display text-lg font-bold text-fg">{teacher.name}</h3>
+          {teacher.designation && <p className="mt-0.5 text-sm font-medium text-primary-400">{teacher.designation}</p>}
+        </div>
+
+        {teacher.bio && <div className="prose-govjob text-sm text-fg-2" dangerouslySetInnerHTML={{ __html: teacher.bio }} />}
+      </div>
+    </article>
   )
 }

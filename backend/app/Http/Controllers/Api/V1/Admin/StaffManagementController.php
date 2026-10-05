@@ -53,7 +53,7 @@ class StaffManagementController extends Controller
         $user->save();
 
         return response()->json([
-            'message' => 'স্টাফ অ্যাকাউন্ট তৈরি হয়েছে।',
+            'message' => __('govjob.admin.staff_created'),
             'data' => $user,
         ], 201);
     }
@@ -83,7 +83,7 @@ class StaffManagementController extends Controller
         $staff->save();
 
         return response()->json([
-            'message' => 'স্টাফ তথ্য হালনাগাদ হয়েছে।',
+            'message' => __('govjob.admin.staff_updated'),
             'data' => $staff,
         ]);
     }
@@ -98,7 +98,7 @@ class StaffManagementController extends Controller
         $staff->save();
 
         return response()->json([
-            'message' => 'স্টাফ স্ট্যাটাস পরিবর্তিত হয়েছে।',
+            'message' => __('govjob.admin.staff_status_changed'),
             'data' => $staff,
         ]);
     }

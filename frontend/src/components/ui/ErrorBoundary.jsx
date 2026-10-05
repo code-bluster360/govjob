@@ -41,14 +41,14 @@ export default class ErrorBoundary extends Component {
             {t('errors.generic')}
           </h2>
           <p className="mt-2 text-sm text-fg-muted">
-            {this.props.message || 'একটি অপ্রত্যাশিত সমস্যা দেখা দিয়েছে। অনুগ্রহ করে পুনরায় চেষ্টা করুন।'}
+            {this.props.message || t('errors.unexpected')}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Button variant="secondary" size="sm" icon={RotateCcw} onClick={this.handleReset}>
               {t('common.retry')}
             </Button>
             <Button variant="primary" size="sm" onClick={() => window.location.reload()}>
-              রিলোড দিন
+              {t('errors.reload')}
             </Button>
           </div>
         </div>

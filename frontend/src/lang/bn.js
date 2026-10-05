@@ -452,7 +452,6 @@ const bn = {
     downloadSyllabus: 'সিলেবাস PDF ডাউনলোড',
     teachers: 'শিক্ষক ও মেন্টরবৃন্দ',
     classStarts: 'ক্লাস শুরু',
-    enrollmentPeriod: 'ভর্তির সময়সীমা',
     classPeriod: 'ক্লাসের সময়সীমা',
     mentorDesignation: 'মেন্টর',
     previewAdmin: 'প্রিভিউ মোড (অ্যাডমিন/স্টাফ)',

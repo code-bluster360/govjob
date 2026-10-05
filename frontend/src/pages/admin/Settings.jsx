@@ -22,13 +22,14 @@ import { Checkbox, Input, Select, Textarea } from '../../components/ui/inputs.js
 import Modal from '../../components/ui/Modal.jsx'
 import PageHeader from '../../components/ui/PageHeader.jsx'
 import RichTextEditor from '../../components/ui/RichTextEditor.jsx'
+import Tooltip from '../../components/ui/Tooltip.jsx'
 import { EmptyState, ErrorState, SkeletonList } from '../../components/ui/states.jsx'
 import { t } from '../../lang/bn.js'
 import { applyServerErrors, errorMessage } from '../../lib/errors.js'
 import { toLatinDigits } from '../../lib/mobile.js'
 import { queryKeys } from '../../lib/queryKeys.js'
 import { IMAGE_TYPES, UPLOAD_LIMITS_KB } from '../../lib/uploads.js'
-import { FORM_HEADER_MAX_CHARS, htmlText } from './courses/courseSchema.js'
+import { htmlText } from './courses/courseSchema.js'
 
 const ACCOUNT_TYPES = ['personal', 'agent', 'merchant']
 const accountDigits = (value) => toLatinDigits(value).replace(/\D+/g, '')
@@ -47,7 +48,8 @@ export default function Settings() {
 
 /* ----------------------------- Payment methods ----------------------------- */
 
-const methodSchema = z
+// Schemas are built on use, not at import: t() returns English only once the /admin URL is active.
+const makeMethodSchema = () => z
   .object({
     name: z.string().trim().min(1, t('validation.required')).max(50, t('validation.maxLength', { max: 50 })),
     account_number: z.string().refine((value) => value === '' || /^01[3-9]\d{8,9}$/.test(accountDigits(value)), t('validation.accountNumber')),
@@ -83,7 +85,7 @@ function PaymentMethodsCard() {
       title={t('settings.paymentMethods.title')}
       description={t('settings.paymentMethods.hint')}
       actions={
-        <Button variant="secondary" size="sm" icon={Plus} onClick={() => setEditing({})}>
+        <Button variant="secondary" size="sm" icon={Plus} tooltip={t('tips.settings.newMethod')} onClick={() => setEditing({})}>
           {t('settings.paymentMethods.new')}
         </Button>
       }
@@ -114,9 +116,13 @@ function PaymentMethodsCard() {
                   {method.account_number ?? <span className="text-fg-muted">{t('settings.paymentMethods.notConfigured')}</span>}
                 </p>
               </div>
-              <Badge tone={method.is_usable ? 'success' : 'muted'}>{method.is_usable ? t('common.active') : t('common.inactive')}</Badge>
+              <Tooltip content={method.is_usable ? t('tips.settings.methodActive') : t('tips.settings.methodInactive')}>
+                <Badge tone={method.is_usable ? 'success' : 'muted'}>
+                  {method.is_usable ? t('common.active') : t('common.inactive')}
+                </Badge>
+              </Tooltip>
               <div className="flex gap-1">
-                <Button variant="ghost" size="sm" icon={Pencil} aria-label={`${t('common.edit')}: ${method.name}`} onClick={() => setEditing({ method })}>
+                <Button variant="ghost" size="sm" icon={Pencil} aria-label={`${t('common.edit')}: ${method.name}`} tooltip={t('tips.settings.editMethod')} onClick={() => setEditing({ method })}>
                   {t('common.edit')}
                 </Button>
                 <Button
@@ -125,6 +131,7 @@ function PaymentMethodsCard() {
                   iconOnly
                   icon={Trash2}
                   aria-label={`${t('common.delete')}: ${method.name}`}
+                  tooltip={t('tips.settings.deleteMethod')}
                   onClick={() => window.confirm(t('settings.paymentMethods.deleteConfirm', { name: method.name })) && remove.mutate(method)}
                 />
               </div>
@@ -154,7 +161,7 @@ function PaymentMethodForm({ method, onDone }) {
     clearErrors,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(methodSchema),
+    resolver: zodResolver(makeMethodSchema()),
     defaultValues: {
       name: method?.name ?? '',
       account_number: method?.account_number ?? '',
@@ -193,7 +200,7 @@ function PaymentMethodForm({ method, onDone }) {
   return (
     <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => save.mutate(values))}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="method-name" label={t('settings.paymentMethods.name')} required error={errors.name?.message}>
+        <Field id="method-name" label={t('settings.paymentMethods.name')} tip={t('tips.settings.methodName')} required error={errors.name?.message}>
           <Input
             autoFocus
             lang="en"
@@ -202,7 +209,7 @@ function PaymentMethodForm({ method, onDone }) {
             {...describedBy('method-name', { error: errors.name })}
           />
         </Field>
-        <Field id="method-number" label={t('settings.paymentMethods.accountNumber')} error={errors.account_number?.message}>
+        <Field id="method-number" label={t('settings.paymentMethods.accountNumber')} tip={t('tips.settings.accountNumber')} error={errors.account_number?.message}>
           <Input
             type="tel"
             inputMode="numeric"
@@ -213,7 +220,7 @@ function PaymentMethodForm({ method, onDone }) {
           />
         </Field>
       </div>
-      <Field id="method-type" label={t('settings.paymentMethods.accountType')} required error={errors.account_type?.message}>
+      <Field id="method-type" label={t('settings.paymentMethods.accountType')} tip={t('tips.settings.accountType')} required error={errors.account_type?.message}>
         <Select {...register('account_type')} {...describedBy('method-type', { error: errors.account_type })}>
           {ACCOUNT_TYPES.map((type) => (
             <option key={type} value={type}>
@@ -225,12 +232,13 @@ function PaymentMethodForm({ method, onDone }) {
       <Field
         id="method-instructions"
         label={t('settings.paymentMethods.instructions')}
+        tip={t('tips.settings.instructions')}
         hint={t('settings.paymentMethods.instructionsHint')}
         error={errors.instructions?.message}
       >
         <Textarea rows={3} {...register('instructions')} {...describedBy('method-instructions', { error: errors.instructions, hint: true })} />
       </Field>
-      <Field id="method-logo" label={t('settings.paymentMethods.logo')} hint={t('settings.paymentMethods.logoHint')} error={errors.logo?.message}>
+      <Field id="method-logo" label={t('settings.paymentMethods.logo')} tip={t('tips.settings.logo')} hint={t('settings.paymentMethods.logoHint')} error={errors.logo?.message}>
         <Controller
           name="logo"
           control={control}
@@ -247,13 +255,21 @@ function PaymentMethodForm({ method, onDone }) {
             />
           )}
         />
-        {method?.logo_url && !logo && <Checkbox id="method-remove-logo" className="mt-2" label={t('common.remove')} {...register('remove_logo')} />}
+        {method?.logo_url && !logo && (
+          <Checkbox
+            id="method-remove-logo"
+            className="mt-2"
+            label={t('settings.paymentMethods.removeLogo')}
+            tip={t('tips.settings.removeLogo')}
+            {...register('remove_logo')}
+          />
+        )}
       </Field>
       <div className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:items-end">
-        <Field id="method-order" label={t('common.sortOrder')} error={errors.sort_order?.message}>
+        <Field id="method-order" label={t('common.sortOrder')} tip={t('tips.settings.methodOrder')} error={errors.sort_order?.message}>
           <Input type="number" min="0" inputMode="numeric" {...register('sort_order')} {...describedBy('method-order', { error: errors.sort_order })} />
         </Field>
-        <Checkbox id="method-active" label={t('settings.paymentMethods.activeLabel')} {...register('is_active')} />
+        <Checkbox id="method-active" label={t('settings.paymentMethods.activeLabel')} tip={t('tips.settings.methodActiveToggle')} {...register('is_active')} />
       </div>
       <div className="flex justify-end gap-3">
         <Button variant="secondary" onClick={onDone}>
@@ -269,9 +285,10 @@ function PaymentMethodForm({ method, onDone }) {
 
 /* ----------------------- Contact, social, default header ----------------------- */
 
-const optionalUrl = z.string().trim().refine((value) => value === '' || /^https:\/\/\S+$/i.test(value), t('validation.url'))
+const makeSiteSchema = () => {
+  const optionalUrl = z.string().trim().refine((value) => value === '' || /^https:\/\/\S+$/i.test(value), t('validation.url'))
 
-const siteSchema = z.object({
+  return z.object({
   contact: z.object({
     email: z.string().trim().refine((value) => value === '' || z.email().safeParse(value).success, t('validation.email')),
     phone: z.string().trim().max(20, t('validation.maxLength', { max: 20 })),
@@ -279,15 +296,13 @@ const siteSchema = z.object({
     address: z.string().trim().max(300, t('validation.maxLength', { max: 300 })),
   }),
   social: z.object({ facebook_page: optionalUrl, youtube: optionalUrl }),
-  checkout: z.object({
-    default_form_header: z.string().refine((html) => htmlText(html).length <= FORM_HEADER_MAX_CHARS, t('validation.maxLength', { max: FORM_HEADER_MAX_CHARS })),
-  }),
   policy: z.object({
     privacy: z.string().optional(),
     terms: z.string().optional(),
     refund: z.string().optional(),
   }),
-})
+  })
+}
 
 const toForm = (settings) => ({
   contact: {
@@ -297,7 +312,6 @@ const toForm = (settings) => ({
     address: settings.contact?.address ?? '',
   },
   social: { facebook_page: settings.social?.facebook_page ?? '', youtube: settings.social?.youtube ?? '' },
-  checkout: { default_form_header: settings.checkout?.default_form_header ?? '' },
   policy: {
     privacy: settings.policy?.privacy ?? '',
     terms: settings.policy?.terms ?? '',
@@ -316,8 +330,8 @@ function SiteSettings() {
     setError,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(siteSchema),
-    defaultValues: toForm({ contact: {}, social: {}, checkout: {}, policy: {} }),
+    resolver: zodResolver(makeSiteSchema()),
+    defaultValues: toForm({ contact: {}, social: {}, policy: {} }),
   })
 
   useEffect(() => {
@@ -330,7 +344,6 @@ function SiteSettings() {
       return updateSettings({
         contact: blankToNull(values.contact),
         social: blankToNull(values.social),
-        checkout: { default_form_header: htmlText(values.checkout.default_form_header) ? values.checkout.default_form_header : null },
         policy: {
           privacy: htmlText(values.policy?.privacy) ? values.policy.privacy : null,
           terms: htmlText(values.policy?.terms) ? values.policy.terms : null,
@@ -355,7 +368,7 @@ function SiteSettings() {
     const error = errors[group]?.[key]
     const id = `setting-${group}-${key}`
     return (
-      <Field id={id} label={label} error={error?.message}>
+      <Field id={id} label={label} tip={t(`tips.settings.${group}.${key}`)} error={error?.message}>
         <Input {...props} {...register(name)} {...describedBy(id, { error })} />
       </Field>
     )
@@ -374,28 +387,9 @@ function SiteSettings() {
         </div>
       </Card>
 
-      <Card id="default-form-header" title={t('settings.formHeader.title')} description={t('settings.formHeader.hint')}>
-        <Field id="setting-default-header" error={errors.checkout?.default_form_header?.message}>
-          <Controller
-            name="checkout.default_form_header"
-            control={control}
-            render={({ field }) => (
-              <RichTextEditor
-                toolbar="basic"
-                maxChars={FORM_HEADER_MAX_CHARS}
-                value={field.value}
-                onChange={field.onChange}
-                aria-label={t('settings.formHeader.title')}
-                {...describedBy('setting-default-header', { error: errors.checkout?.default_form_header })}
-              />
-            )}
-          />
-        </Field>
-      </Card>
-
       <Card id="site-policies" title={t('settings.policies.title')} description={t('settings.policies.hint')}>
         <div className="space-y-6">
-          <Field id="setting-policy-privacy" label={t('settings.policies.privacy')}>
+          <Field id="setting-policy-privacy" label={t('settings.policies.privacy')} tip={t('tips.settings.privacy')}>
             <Controller
               name="policy.privacy"
               control={control}
@@ -411,7 +405,7 @@ function SiteSettings() {
             />
           </Field>
 
-          <Field id="setting-policy-terms" label={t('settings.policies.terms')}>
+          <Field id="setting-policy-terms" label={t('settings.policies.terms')} tip={t('tips.settings.terms')}>
             <Controller
               name="policy.terms"
               control={control}
@@ -427,7 +421,7 @@ function SiteSettings() {
             />
           </Field>
 
-          <Field id="setting-policy-refund" label={t('settings.policies.refund')}>
+          <Field id="setting-policy-refund" label={t('settings.policies.refund')} tip={t('tips.settings.refund')}>
             <Controller
               name="policy.refund"
               control={control}
@@ -446,7 +440,7 @@ function SiteSettings() {
       </Card>
 
       <div className="flex justify-end">
-        <Button type="submit" variant="primary" loading={save.isPending}>
+        <Button type="submit" variant="primary" loading={save.isPending} tooltip={t('tips.settings.save')}>
           {t('common.save')}
         </Button>
       </div>

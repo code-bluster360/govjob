@@ -24,6 +24,7 @@ import { t } from '../../lang/bn.js'
 import { errorMessage } from '../../lib/errors.js'
 import Button from '../ui/Button.jsx'
 import ErrorBoundary from '../ui/ErrorBoundary.jsx'
+import Tooltip from '../ui/Tooltip.jsx'
 import { BrandLink } from './Brand.jsx'
 
 // Items a role can't use are hidden, not disabled (theme.md §5.9).
@@ -50,6 +51,14 @@ export default function AdminLayout() {
   const [loggingOut, setLoggingOut] = useState(false)
 
   useEffect(() => setDrawerOpen(false), [location.pathname])
+
+  // The admin panel is in English (see lang/locale.js); restore Bangla when leaving it.
+  useEffect(() => {
+    document.documentElement.lang = 'en'
+    return () => {
+      document.documentElement.lang = 'bn'
+    }
+  }, [])
 
   async function handleLogout() {
     setLoggingOut(true)
@@ -84,34 +93,37 @@ export default function AdminLayout() {
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {NAV.filter((item) => item.roles.includes(user.role)).map(({ to, end, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `relative flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium transition-colors ${
-                  isActive
-                    ? 'bg-surface-3 text-fg before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-500'
-                    : 'text-fg-2 hover:bg-white/5 hover:text-fg'
-                }`
-              }
-            >
-              <Icon className="size-5" aria-hidden="true" />
-              {t(label)}
-            </NavLink>
+            <Tooltip key={to} side="right" className="w-full" content={t(label.replace('admin.nav.', 'tips.nav.'))}>
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 font-medium transition-colors ${
+                    isActive
+                      ? 'bg-surface-3 text-fg before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-500'
+                      : 'text-fg-2 hover:bg-white/5 hover:text-fg'
+                  }`
+                }
+              >
+                <Icon className="size-5" aria-hidden="true" />
+                {t(label)}
+              </NavLink>
+            </Tooltip>
           ))}
         </nav>
 
         <div className="border-t border-line p-3">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-fg-2 hover:bg-white/5 hover:text-fg"
-          >
-            <ExternalLink className="size-5" aria-hidden="true" />
-            {t('common.backToSite')}
-          </a>
+          <Tooltip side="right" className="w-full" content={t('tips.nav.backToSite')}>
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-fg-2 hover:bg-white/5 hover:text-fg"
+            >
+              <ExternalLink className="size-5" aria-hidden="true" />
+              {t('common.backToSite')}
+            </a>
+          </Tooltip>
         </div>
       </aside>
 
@@ -135,7 +147,7 @@ export default function AdminLayout() {
           <span className="truncate text-fg-2">{t('admin.panel')}</span>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden max-w-48 truncate text-sm text-fg-2 sm:inline">{user.name}</span>
-            <Button variant="ghost" size="sm" icon={LogOut} loading={loggingOut} onClick={handleLogout}>
+            <Button variant="ghost" size="sm" icon={LogOut} loading={loggingOut} tooltip={t('tips.nav.logout')} onClick={handleLogout}>
               {t('auth.logout')}
             </Button>
           </div>

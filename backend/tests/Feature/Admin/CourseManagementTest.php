@@ -5,7 +5,6 @@ use App\Models\Course;
 use App\Models\Teacher;
 use App\Models\User;
 use App\Services\MediaService;
-use App\Services\SettingsService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -94,15 +93,13 @@ it('derives a Latin slug from a Bangla title and keeps slugs unique', function (
         ->and($second->json('slug'))->toBe($first->json('slug').'-'.$second->json('id'));
 });
 
-it('stores an empty form header as null so checkout falls back to the Settings default', function () {
-    app(SettingsService::class)->put(['checkout.default_form_header' => '<p>ডিফল্ট নির্দেশনা</p>']);
-
+it('stores an empty form header as null', function () {
     $id = $this->postJson('/api/v1/admin/courses', validCoursePayload(['form_header_description' => '<p> </p>']))
         ->assertCreated()
         ->assertJsonPath('payment_form.header_description', null)
         ->json('id');
 
-    expect(Course::findOrFail($id)->paymentForm->resolvedHeaderDescription())->toBe('<p>ডিফল্ট নির্দেশনা</p>');
+    expect(Course::findOrFail($id)->paymentForm->header_description)->toBeNull();
 });
 
 it('rejects invalid course data', function (array $overrides, string $field) {

@@ -20,7 +20,7 @@ class PaymentFormController extends Controller
             ->map(fn (PaymentForm $form) => [
                 'id' => $form->id,
                 'form_no' => $form->id,
-                'course_title' => $form->course?->title ?? "ফর্ম #{$form->id}",
+                'course_title' => $form->course?->title ?? __('govjob.admin.form_no', ['no' => $form->id]),
                 'is_active' => $form->is_active,
             ]);
 

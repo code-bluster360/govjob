@@ -208,7 +208,7 @@ class EnrollmentService
             }
 
             if ($lockedResponse->status !== ResponseStatus::Pending) {
-                throw new UnprocessableEntityHttpException('শুধুমাত্র পেন্ডিং পেমেন্ট অনুমোদন করা যাবে।');
+                throw new UnprocessableEntityHttpException(__('govjob.enrollment.approve_only_pending'));
             }
 
             // Check if student has another enrollment for this course
@@ -219,7 +219,7 @@ class EnrollmentService
                 ->first();
 
             if ($existingEnrollment) {
-                throw new ConflictHttpException('শিক্ষার্থী ইতিমধ্যে অন্য মাধ্যমে এই কোর্সে ভর্তি আছেন।');
+                throw new ConflictHttpException(__('govjob.enrollment.already_enrolled_other'));
             }
 
             $lockedResponse->status = ResponseStatus::Approved;
@@ -265,7 +265,7 @@ class EnrollmentService
         $cleanReason = trim($reason);
         if ($cleanReason === '') {
             throw ValidationException::withMessages([
-                'reason' => ['প্রত্যাখ্যানের কারণ লিখুন।'],
+                'reason' => [__('govjob.enrollment.reject_reason_required')],
             ]);
         }
 
@@ -277,7 +277,7 @@ class EnrollmentService
             }
 
             if ($lockedResponse->status === ResponseStatus::Approved) {
-                throw new UnprocessableEntityHttpException('অনুমোদিত পেমেন্ট সরাসরি প্রত্যাখ্যান করা যাবে না। আগে আন-অ্যাপ্রুভ করুন।');
+                throw new UnprocessableEntityHttpException(__('govjob.enrollment.reject_approved'));
             }
 
             $lockedResponse->status = ResponseStatus::Rejected;
@@ -317,7 +317,7 @@ class EnrollmentService
             }
 
             if ($lockedResponse->status !== ResponseStatus::Approved) {
-                throw new UnprocessableEntityHttpException('শুধুমাত্র অনুমোদিত পেমেন্ট আন-অ্যাপ্রুভ করা যাবে।');
+                throw new UnprocessableEntityHttpException(__('govjob.enrollment.unapprove_only_approved'));
             }
 
             // Remove the linked enrollment only
@@ -350,19 +350,19 @@ class EnrollmentService
         }
 
         if ($newAmount <= 0) {
-            throw ValidationException::withMessages(['amount' => ['সঠিক টাকার পরিমাণ দিন।']]);
+            throw ValidationException::withMessages(['amount' => [__('govjob.enrollment.amount_invalid')]]);
         }
 
         $cleanReason = trim($reason);
         if ($cleanReason === '') {
-            throw ValidationException::withMessages(['reason' => ['টাকা সংশোধনের কারণ লিখুন।']]);
+            throw ValidationException::withMessages(['reason' => [__('govjob.enrollment.correct_reason_required')]]);
         }
 
         return DB::transaction(function () use ($response, $actor, $newAmount, $cleanReason) {
             $lockedResponse = FormResponse::query()->where('id', $response->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedResponse->status !== ResponseStatus::Pending) {
-                throw new UnprocessableEntityHttpException('শুধুমাত্র পেন্ডিং আবেদনের টাকার পরিমাণ সংশোধন করা যাবে।');
+                throw new UnprocessableEntityHttpException(__('govjob.enrollment.correct_only_pending'));
             }
 
             $oldAmount = $lockedResponse->amount;
@@ -411,11 +411,11 @@ class EnrollmentService
         }
 
         if ($student->role !== UserRole::Student) {
-            throw new UnprocessableEntityHttpException('শুধুমাত্র শিক্ষার্থীদের কোর্সে ভর্তি করানো যাবে।');
+            throw new UnprocessableEntityHttpException(__('govjob.enrollment.only_students'));
         }
 
         if ($course->isEnrolled($student)) {
-            throw new ConflictHttpException('শিক্ষার্থী ইতিমধ্যে এই কোর্সে ভর্তি আছেন।');
+            throw new ConflictHttpException(__('govjob.enrollment.already_enrolled'));
         }
 
         return DB::transaction(function () use ($admin, $course, $student, $paidAmount, $note) {

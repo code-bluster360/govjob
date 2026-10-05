@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cached key/value site settings (contact, social links, default form header ...).
+ * Cached key/value site settings (contact, social links, policies).
  */
 class SettingsService
 {
@@ -19,7 +19,6 @@ class SettingsService
         'contact.address',
         'social.facebook_page',
         'social.youtube',
-        'checkout.default_form_header',
         'policy.privacy',
         'policy.terms',
         'policy.refund',

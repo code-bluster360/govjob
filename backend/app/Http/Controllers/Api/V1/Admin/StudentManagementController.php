@@ -63,8 +63,8 @@ class StudentManagementController extends Controller
         $student->save();
 
         $message = $student->status === UserStatus::Blocked
-            ? 'শিক্ষার্থীর অ্যাকাউন্ট সাময়িকভাবে ব্লক করা হয়েছে।'
-            : 'শিক্ষার্থীর অ্যাকাউন্ট সক্রিয় করা হয়েছে।';
+            ? __('govjob.admin.student_blocked')
+            : __('govjob.admin.student_activated');
 
         return response()->json([
             'message' => $message,
@@ -86,7 +86,7 @@ class StudentManagementController extends Controller
         $student->save();
 
         return response()->json([
-            'message' => 'শিক্ষার্থীর পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।',
+            'message' => __('govjob.admin.student_password_reset'),
         ]);
     }
 
@@ -113,7 +113,7 @@ class StudentManagementController extends Controller
         );
 
         return response()->json([
-            'message' => 'শিক্ষার্থীকে সফলভাবে কোর্সে যুক্ত করা হয়েছে।',
+            'message' => __('govjob.admin.student_enrolled'),
             'data' => $enrollment->load('course:id,title,slug'),
         ], 201);
     }

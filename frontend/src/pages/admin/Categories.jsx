@@ -18,7 +18,8 @@ import { applyServerErrors, errorMessage } from '../../lib/errors.js'
 import { formatNumber } from '../../lib/format.js'
 import { queryKeys } from '../../lib/queryKeys.js'
 
-const schema = z.object({
+// Built on use, not at import: t() returns English only once the /admin URL is active.
+const makeSchema = () => z.object({
   name: z.string().trim().min(1, t('validation.required')).max(100, t('validation.maxLength', { max: 100 })),
   slug: z.string().trim().regex(/^[a-z0-9-]*$/, t('validation.slug')),
   parent_id: z.string(),
@@ -49,7 +50,7 @@ export default function Categories() {
         title={t('categories.title')}
         description={t('categories.hiddenHint')}
         actions={
-          <Button variant="gradient" icon={Plus} onClick={() => setEditing({ parentId: '' })}>
+          <Button variant="gradient" icon={Plus} tooltip={t('tips.categories.new')} onClick={() => setEditing({ parentId: '' })}>
             {t('categories.new')}
           </Button>
         }
@@ -66,7 +67,7 @@ export default function Categories() {
           {categories.data.map((category) => (
             <li key={category.id} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
               <CategoryRow category={category} onEdit={() => setEditing({ category })} onDelete={() => confirmDelete(category)}>
-                <Button variant="ghost" size="sm" icon={Plus} onClick={() => setEditing({ parentId: String(category.id) })}>
+                <Button variant="ghost" size="sm" icon={Plus} tooltip={t('tips.categories.newSub')} onClick={() => setEditing({ parentId: String(category.id) })}>
                   {t('categories.newSub')}
                 </Button>
               </CategoryRow>
@@ -112,10 +113,18 @@ function CategoryRow({ category, onEdit, onDelete, children }) {
       </div>
       <div className="flex flex-wrap gap-1">
         {children}
-        <Button variant="ghost" size="sm" icon={Pencil} aria-label={`${t('common.edit')}: ${category.name}`} onClick={onEdit}>
+        <Button variant="ghost" size="sm" icon={Pencil} aria-label={`${t('common.edit')}: ${category.name}`} tooltip={t('tips.categories.edit')} onClick={onEdit}>
           {t('common.edit')}
         </Button>
-        <Button variant="ghost" size="sm" iconOnly icon={Trash2} aria-label={`${t('common.delete')}: ${category.name}`} onClick={onDelete} />
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          icon={Trash2}
+          aria-label={`${t('common.delete')}: ${category.name}`}
+          tooltip={t('tips.categories.delete')}
+          onClick={onDelete}
+        />
       </div>
     </div>
   )
@@ -133,7 +142,7 @@ function CategoryForm({ editing, categories, onDone }) {
     setError,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(makeSchema()),
     defaultValues: {
       name: category?.name ?? '',
       slug: category?.slug ?? '',
@@ -166,10 +175,10 @@ function CategoryForm({ editing, categories, onDone }) {
 
   return (
     <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => save.mutate(values))}>
-      <Field id="category-name" label={t('categories.name')} required error={errors.name?.message}>
+      <Field id="category-name" label={t('categories.name')} tip={t('tips.categories.name')} required error={errors.name?.message}>
         <Input autoFocus {...register('name')} {...describedBy('category-name', { error: errors.name })} />
       </Field>
-      <Field id="category-parent" label={t('categories.parent')} error={errors.parent_id?.message}>
+      <Field id="category-parent" label={t('categories.parent')} tip={t('tips.categories.parent')} error={errors.parent_id?.message}>
         <Select disabled={hasChildren} {...register('parent_id')} {...describedBy('category-parent', { error: errors.parent_id })}>
           <option value="">{t('categories.noParent')}</option>
           {parentOptions.map((option) => (
@@ -180,14 +189,14 @@ function CategoryForm({ editing, categories, onDone }) {
         </Select>
       </Field>
       <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-        <Field id="category-slug" label={t('common.slug')} hint={t('common.slugHint')} error={errors.slug?.message}>
+        <Field id="category-slug" label={t('common.slug')} tip={t('tips.common.slug')} hint={t('common.slugHint')} error={errors.slug?.message}>
           <Input lang="en" {...register('slug')} {...describedBy('category-slug', { error: errors.slug, hint: true })} />
         </Field>
-        <Field id="category-order" label={t('common.sortOrder')} error={errors.sort_order?.message}>
+        <Field id="category-order" label={t('common.sortOrder')} tip={t('tips.common.sortOrder')} error={errors.sort_order?.message}>
           <Input type="number" min="0" inputMode="numeric" {...register('sort_order')} {...describedBy('category-order', { error: errors.sort_order })} />
         </Field>
       </div>
-      <Checkbox id="category-active" label={t('common.active')} {...register('is_active')} />
+      <Checkbox id="category-active" label={t('common.active')} tip={t('tips.categories.active')} {...register('is_active')} />
       <div className="flex justify-end gap-3">
         <Button variant="secondary" onClick={onDone}>
           {t('common.cancel')}

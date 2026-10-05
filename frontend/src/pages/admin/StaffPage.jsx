@@ -66,7 +66,7 @@ export default function StaffPage() {
     if (!name.trim()) errs.name = t('validation.required')
     if (!mobile.trim()) errs.mobile = t('validation.required')
     if (!editingStaff && (!password || password.length < 8)) {
-      errs.password = 'কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন'
+      errs.password = t('validation.passwordMin')
     }
 
     if (Object.keys(errs).length > 0) {
@@ -80,14 +80,14 @@ export default function StaffPage() {
         const payload = { name: name.trim(), mobile: mobile.trim() }
         if (password) payload.password = password
         await updateStaff(editingStaff.id, payload)
-        toast.success('স্টাফের তথ্য হালনাগাদ হয়েছে!')
+        toast.success(t('adminStaff.updated'))
       } else {
         await createStaff({
           name: name.trim(),
           mobile: mobile.trim(),
           password,
         })
-        toast.success('নতুন স্টাফ সফলভাবে তৈরি হয়েছে!')
+        toast.success(t('adminStaff.created'))
       }
       setModalOpen(false)
       loadStaff()
@@ -121,8 +121,8 @@ export default function StaffPage() {
       <PageHeader
         title={t('adminStaff.title')}
         description={t('adminStaff.subtitle')}
-        action={
-          <Button variant="gradient" onClick={openCreate} icon={Plus}>
+        actions={
+          <Button variant="gradient" onClick={openCreate} icon={Plus} tooltip={t('tips.staff.new')}>
             {t('adminStaff.newStaff')}
           </Button>
         }
@@ -132,7 +132,7 @@ export default function StaffPage() {
       {error && <ErrorState message={error} onRetry={loadStaff} />}
 
       {!loading && !error && staffList.length === 0 && (
-        <EmptyState icon={Users} title="কোনো স্টাফ অ্যাকাউন্ট পাওয়া যায়নি।">
+        <EmptyState icon={Users} title={t('adminStaff.empty')}>
           <Button variant="primary" onClick={openCreate} className="mt-3">
             {t('adminStaff.newStaff')}
           </Button>
@@ -162,12 +162,12 @@ export default function StaffPage() {
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-fg-muted">{row.mobile}</td>
                   <td className="px-4 py-3">
-                    <Badge variant={row.status === 'active' ? 'success' : 'danger'}>
-                      {row.status === 'active' ? 'সক্রিয়' : 'ব্লকড'}
+                    <Badge tone={row.status === 'active' ? 'success' : 'danger'}>
+                      {row.status === 'active' ? t('common.active') : t('common.blocked')}
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-xs text-fg-muted">
-                    {row.last_login_at ? formatDate(row.last_login_at) : 'লগইন করেননি'}
+                    {row.last_login_at ? formatDate(row.last_login_at, { withTime: true }) : t('adminStaff.neverLoggedIn')}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -176,14 +176,18 @@ export default function StaffPage() {
                         variant="secondary"
                         onClick={() => openEdit(row)}
                         icon={Edit}
-                        title="সম্পাদনা"
+                        iconOnly
+                        aria-label={`${t('common.edit')}: ${row.name}`}
+                        tooltip={t('tips.staff.edit')}
                       />
                       <Button
                         size="sm"
                         variant={row.status === 'active' ? 'danger' : 'secondary'}
                         onClick={() => handleToggleStatus(row.id)}
                         icon={row.status === 'active' ? Ban : UserCheck}
-                        title={row.status === 'active' ? 'ব্লক করুন' : 'সক্রিয় করুন'}
+                        iconOnly
+                        aria-label={`${row.status === 'active' ? t('adminStaff.block') : t('adminStaff.activate')}: ${row.name}`}
+                        tooltip={row.status === 'active' ? t('tips.staff.block') : t('tips.staff.activate')}
                       />
                     </div>
                   </td>
@@ -203,17 +207,17 @@ export default function StaffPage() {
           size="sm"
         >
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Field id="staffName" label={t('adminStaff.thName')} error={errors.name} required>
+            <Field id="staffName" label={t('adminStaff.thName')} tip={t('tips.staff.name')} error={errors.name} required>
               <Input
                 id="staffName"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="স্টাফের নাম"
+                placeholder={t('adminStaff.namePlaceholder')}
                 aria-invalid={Boolean(errors.name)}
               />
             </Field>
 
-            <Field id="staffMobile" label={t('adminStaff.thMobile')} error={errors.mobile} required>
+            <Field id="staffMobile" label={t('adminStaff.thMobile')} tip={t('tips.staff.mobile')} error={errors.mobile} required>
               <Input
                 id="staffMobile"
                 value={mobile}
@@ -225,8 +229,9 @@ export default function StaffPage() {
 
             <Field
               id="staffPassword"
-              label="পাসওয়ার্ড"
-              hint={editingStaff ? 'পরিবর্তন না করতে চাইলে খালি রাখুন' : 'কমপক্ষে ৮ অক্ষর'}
+              label={t('adminStaff.password')}
+              tip={t('tips.staff.password')}
+              hint={editingStaff ? t('adminStaff.passwordKeepHint') : t('adminStaff.passwordMinHint')}
               error={errors.password}
               required={!editingStaff}
             >

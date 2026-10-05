@@ -31,10 +31,6 @@ class SettingController extends Controller
             }
         }
 
-        if (array_key_exists('checkout.default_form_header', $values)) {
-            $values['checkout.default_form_header'] = $html->formHeader($values['checkout.default_form_header']);
-        }
-
         foreach (['policy.privacy', 'policy.terms', 'policy.refund'] as $policyKey) {
             if (array_key_exists($policyKey, $values)) {
                 $values[$policyKey] = $html->rich($values[$policyKey]);

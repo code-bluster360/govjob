@@ -106,10 +106,10 @@ export default function FreeVideosAdminPage() {
     try {
       if (editingVideo) {
         await updateFreeVideo(editingVideo.id, payload)
-        toast.success('ভিডিও হালনাগাদ হয়েছে!')
+        toast.success(t('adminFreeVideos.updated'))
       } else {
         await createFreeVideo(payload)
-        toast.success('নতুন ফ্রি ভিডিও যুক্ত হয়েছে!')
+        toast.success(t('adminFreeVideos.created'))
       }
       setModalOpen(false)
       loadList()
@@ -133,7 +133,7 @@ export default function FreeVideosAdminPage() {
 
     try {
       await deleteFreeVideo(id)
-      toast.success('ভিডিওটি মুছে ফেলা হয়েছে!')
+      toast.success(t('adminFreeVideos.deleted'))
       loadList()
     } catch {
       toast.error(t('errors.generic'))
@@ -148,8 +148,8 @@ export default function FreeVideosAdminPage() {
       <PageHeader
         title={t('adminFreeVideos.title')}
         description={t('adminFreeVideos.subtitle')}
-        action={
-          <Button variant="gradient" onClick={openCreate} icon={Plus}>
+        actions={
+          <Button variant="gradient" onClick={openCreate} icon={Plus} tooltip={t('tips.freeVideos.new')}>
             {t('adminFreeVideos.newVideo')}
           </Button>
         }
@@ -159,7 +159,7 @@ export default function FreeVideosAdminPage() {
       {error && <ErrorState message={error} onRetry={loadList} />}
 
       {!loading && !error && items.length === 0 && (
-        <EmptyState icon={Video} title="কোনো ফ্রি ভিডিও পাওয়া যায়নি।">
+        <EmptyState icon={Video} title={t('adminFreeVideos.empty')}>
           <Button variant="primary" onClick={openCreate} className="mt-3">
             {t('adminFreeVideos.newVideo')}
           </Button>
@@ -194,7 +194,7 @@ export default function FreeVideosAdminPage() {
                   </td>
                   <td className="px-4 py-3">
                     {row.category ? (
-                      <Badge variant="neutral">{row.category.name}</Badge>
+                      <Badge>{row.category.name}</Badge>
                     ) : (
                       <span className="text-xs text-fg-muted">—</span>
                     )}
@@ -214,8 +214,8 @@ export default function FreeVideosAdminPage() {
                     {row.sort_order}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge variant={row.is_published ? 'success' : 'neutral'}>
-                      {row.is_published ? 'প্রকাশিত' : 'অপ্রকাশিত'}
+                    <Badge tone={row.is_published ? 'success' : 'muted'}>
+                      {row.is_published ? t('adminFreeVideos.published') : t('adminFreeVideos.unpublished')}
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -225,14 +225,18 @@ export default function FreeVideosAdminPage() {
                         variant="secondary"
                         onClick={() => openEdit(row)}
                         icon={Edit}
-                        title="সম্পাদনা"
+                        iconOnly
+                        aria-label={`${t('common.edit')}: ${row.title}`}
+                        tooltip={t('tips.freeVideos.edit')}
                       />
                       <Button
                         size="sm"
                         variant="danger"
                         onClick={() => handleDelete(row.id)}
                         icon={Trash2}
-                        title="মুছে ফেলুন"
+                        iconOnly
+                        aria-label={`${t('common.delete')}: ${row.title}`}
+                        tooltip={t('tips.freeVideos.delete')}
                       />
                     </div>
                   </td>
@@ -276,12 +280,12 @@ export default function FreeVideosAdminPage() {
           size="md"
         >
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Field id="vidTitle" label={t('adminFreeVideos.titleLabel')} error={errors.title} required>
+            <Field id="vidTitle" label={t('adminFreeVideos.titleLabel')} tip={t('tips.freeVideos.title')} error={errors.title} required>
               <Input
                 id="vidTitle"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="ভিডিওর শিরোনাম"
+                placeholder={t('adminFreeVideos.titlePlaceholder')}
                 aria-invalid={Boolean(errors.title)}
               />
             </Field>
@@ -289,6 +293,7 @@ export default function FreeVideosAdminPage() {
             <Field
               id="vidUrl"
               label={t('adminFreeVideos.youtubeUrlLabel')}
+              tip={t('tips.freeVideos.youtubeUrl')}
               hint={t('adminFreeVideos.youtubeUrlHint')}
               error={errors.youtube_url}
               required
@@ -302,31 +307,31 @@ export default function FreeVideosAdminPage() {
               />
             </Field>
 
-            <Field id="vidCategory" label={t('adminFreeVideos.categoryLabel')}>
+            <Field id="vidCategory" label={t('adminFreeVideos.categoryLabel')} tip={t('tips.freeVideos.category')}>
               <Select
                 id="vidCategory"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
               >
-                <option value="">কোনো ক্যাটাগরি নয়</option>
+                <option value="">{t('adminFreeVideos.noCategory')}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </Select>
             </Field>
 
-            <Field id="vidDesc" label={t('adminFreeVideos.descriptionLabel')}>
+            <Field id="vidDesc" label={t('adminFreeVideos.descriptionLabel')} tip={t('tips.freeVideos.description')}>
               <Textarea
                 id="vidDesc"
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="ভিডিও সম্পর্কে সংক্ষিপ্ত বিবরণ"
+                placeholder={t('adminFreeVideos.descriptionPlaceholder')}
               />
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="vidSort" label={t('adminFreeVideos.sortOrderLabel')}>
+              <Field id="vidSort" label={t('adminFreeVideos.sortOrderLabel')} tip={t('tips.freeVideos.sortOrder')}>
                 <Input
                   id="vidSort"
                   type="number"
@@ -340,6 +345,7 @@ export default function FreeVideosAdminPage() {
                 <Checkbox
                   id="vidPublished"
                   label={t('adminFreeVideos.isPublishedLabel')}
+                  tip={t('tips.freeVideos.published')}
                   checked={isPublished}
                   onChange={(e) => setIsPublished(e.target.checked)}
                 />

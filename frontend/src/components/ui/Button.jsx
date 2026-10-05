@@ -1,5 +1,6 @@
 import { LoaderCircle } from 'lucide-react'
 import { Link } from 'react-router'
+import Tooltip from './Tooltip.jsx'
 
 // Variants and sizes from theme.md §5.3. Touch targets are at least 44px.
 const VARIANTS = {
@@ -29,6 +30,7 @@ export function buttonClasses({ variant = 'primary', size = 'md', iconOnly = fal
   ].join(' ')
 }
 
+/** tooltip: optional hover/focus explanation (see Tooltip.jsx). */
 export default function Button({
   variant,
   size,
@@ -38,10 +40,11 @@ export default function Button({
   disabled,
   type = 'button',
   className,
+  tooltip,
   children,
   ...props
 }) {
-  return (
+  const button = (
     <button
       type={type}
       disabled={disabled || loading}
@@ -57,14 +60,18 @@ export default function Button({
       {children}
     </button>
   )
+
+  return tooltip ? <Tooltip content={tooltip}>{button}</Tooltip> : button
 }
 
 /** A router link that looks like a button. */
-export function ButtonLink({ variant, size, iconOnly, icon: Icon, className, children, ...props }) {
-  return (
+export function ButtonLink({ variant, size, iconOnly, icon: Icon, className, tooltip, children, ...props }) {
+  const link = (
     <Link className={buttonClasses({ variant, size, iconOnly, className })} {...props}>
       {Icon && <Icon className="size-5" aria-hidden="true" />}
       {children}
     </Link>
   )
+
+  return tooltip ? <Tooltip content={tooltip}>{link}</Tooltip> : link
 }

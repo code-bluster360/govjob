@@ -1,12 +1,13 @@
-import { Check, Copy, CreditCard, Info, ShieldCheck } from 'lucide-react'
+import { Check, Copy, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { fetchCheckout, submitPayment } from '../../api/student.js'
+import FormHeaderPanel from '../../components/course/FormHeaderPanel.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Field from '../../components/ui/Field.jsx'
 import FileInput from '../../components/ui/FileInput.jsx'
-import { Input } from '../../components/ui/inputs.jsx'
+import { Input, Select } from '../../components/ui/inputs.jsx'
 import { ErrorState, SkeletonList } from '../../components/ui/states.jsx'
 import { toast } from '../../components/ui/Toaster.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -45,9 +46,6 @@ export default function CheckoutPage() {
         if (ignore) return
         setData(res)
         setAmount(String(res.expected_amount ?? res.course?.effective_price ?? ''))
-        if (res.payment_methods?.length > 0) {
-          setSelectedMethodId(res.payment_methods[0].id)
-        }
       })
       .catch((err) => {
         if (ignore) return
@@ -194,31 +192,8 @@ export default function CheckoutPage() {
             )}
           </Card>
 
-          {/* Resolved Header Description / Guidelines */}
-          {data.header_description && (
-            <div className="rounded-xl border border-secondary-500/20 bg-secondary-500/10 p-4 text-sm text-fg-2">
-              <div className="flex items-start gap-2.5">
-                <Info className="mt-0.5 size-5 shrink-0 text-secondary-400" />
-                <div className="whitespace-pre-line">{data.header_description}</div>
-              </div>
-            </div>
-          )}
-
-          {/* Instruction Steps */}
-          <Card className="p-5">
-            <h3 className="flex items-center gap-2 font-medium text-fg">
-              <CreditCard className="size-5 text-accent-400" />
-              {t('checkout.paymentGuideline')}
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-fg-muted">
-              <li>{t('checkout.step1')}</li>
-              <li>{t('checkout.step2')}</li>
-              <li>{t('checkout.step3')}</li>
-            </ul>
-            <div className="mt-4 rounded-lg bg-surface-2 p-3 text-xs text-warning">
-              ⚠️ {t('checkout.sendMoneyNotice')}
-            </div>
-          </Card>
+          {/* The course's payment form header (HTML, sanitized by the API) */}
+          {data.header_description && <FormHeaderPanel html={data.header_description} />}
 
           {/* Payment Methods Selection */}
           <div>
@@ -278,7 +253,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {selectedMethod.instructions && (
-                  <div className="mt-3 border-t border-line pt-3 text-xs text-fg-muted whitespace-pre-line">
+                  <div className="mt-3 border-t border-line pt-3 text-lg text-fg-muted whitespace-pre-line">
                     <span className="font-medium text-fg-2">{t('checkout.instructions')}: </span>
                     {selectedMethod.instructions}
                   </div>
@@ -309,6 +284,27 @@ export default function CheckoutPage() {
                   placeholder={t('checkout.studentNamePlaceholder')}
                   aria-invalid={Boolean(fieldErrors.name)}
                 />
+              </Field>
+
+              <Field
+                id="paymentMethod"
+                label={t('checkout.paymentMethod')}
+                error={fieldErrors.payment_method_id}
+                required
+              >
+                <Select
+                  id="paymentMethod"
+                  value={selectedMethodId ?? ''}
+                  onChange={(e) => setSelectedMethodId(e.target.value ? Number(e.target.value) : null)}
+                  aria-invalid={Boolean(fieldErrors.payment_method_id)}
+                >
+                  <option value="">{t('checkout.choosePaymentMethod')}</option>
+                  {data.payment_methods.map((method) => (
+                    <option key={method.id} value={method.id}>
+                      {method.name}
+                    </option>
+                  ))}
+                </Select>
               </Field>
 
               <Field

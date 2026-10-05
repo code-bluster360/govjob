@@ -1,4 +1,5 @@
 // Text inputs, textarea, select and checkbox styled per theme.md §5.4.
+import { InfoTip } from './Tooltip.jsx'
 
 export function controlClasses(invalid, className = '') {
   return [
@@ -30,15 +31,25 @@ export function Select({ className = '', children, ...props }) {
   )
 }
 
-/** Checkbox with its label (and optional hint) as one 44px+ touch target. */
-export function Checkbox({ id, label, hint, className = '', ...props }) {
-  return (
-    <label htmlFor={id} className={`flex min-h-11 cursor-pointer items-start gap-3 py-2 ${className}`}>
+/** Checkbox with its label (and optional hint) as one 44px+ touch target; tip adds an (i) tooltip. */
+export function Checkbox({ id, label, hint, tip, className = '', ...props }) {
+  const box = (
+    <label htmlFor={id} className={`flex min-h-11 cursor-pointer items-start gap-3 py-2 ${tip ? '' : className}`}>
       <input id={id} type="checkbox" className="mt-1 size-5 shrink-0 cursor-pointer accent-primary-500" {...props} />
       <span>
         <span className="text-fg">{label}</span>
         {hint && <span className="mt-0.5 block text-sm text-fg-muted">{hint}</span>}
       </span>
     </label>
+  )
+
+  if (!tip) return box
+
+  // The (i) button sits outside the label so clicking it does not toggle the box.
+  return (
+    <div className={`flex items-start gap-1 ${className}`}>
+      {box}
+      <InfoTip text={tip} className="mt-2.5" />
+    </div>
   )
 }

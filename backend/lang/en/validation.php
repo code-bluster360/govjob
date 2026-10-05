@@ -1,0 +1,48 @@
+<?php
+
+// Additions to Laravel's built-in English validation messages, used for admin panel requests.
+return [
+    // Custom rules
+    'bd_mobile' => 'Enter a valid mobile number (e.g. 01712345678).',
+    'facebook_url' => 'The :attribute must be a Facebook link.',
+
+    'attributes' => [
+        'mobile' => 'mobile number',
+        'name' => 'name',
+        'facebook_url' => 'Facebook link',
+        'title' => 'course name',
+        'category_id' => 'category',
+        'sub_category_id' => 'sub-category',
+        'parent_id' => 'parent category',
+        'short_description' => 'short description',
+        'description' => 'course description',
+        'offer_price' => 'offer price',
+        'offer_expires_at' => 'offer end',
+        'enrollment_starts_at' => 'enrollment start',
+        'enrollment_ends_at' => 'enrollment end',
+        'class_starts_at' => 'class start',
+        'class_ends_at' => 'class end',
+        'facebook_group_url' => 'Facebook group link',
+        'teacher_ids' => 'teachers',
+        'teacher_ids.*' => 'teacher',
+        'features' => 'course highlights',
+        'features.*.text' => 'highlight',
+        'features.*.icon' => 'highlight icon',
+        'form_header_description' => 'form header text',
+        'sort_order' => 'sort order',
+        'qualifications.*' => 'qualification',
+        'bio' => 'introduction',
+        'account_number' => 'account number',
+        'account_type' => 'account type',
+        'contact.email' => 'email',
+        'contact.phone' => 'phone number',
+        'contact.whatsapp' => 'WhatsApp number',
+        'contact.address' => 'address',
+        'social.facebook_page' => 'Facebook page',
+        'social.youtube' => 'YouTube channel',
+        'checkout.default_form_header' => 'default form header',
+        'youtube_url' => 'YouTube link',
+        'paid_amount' => 'amount paid',
+        'course_id' => 'course',
+    ],
+];

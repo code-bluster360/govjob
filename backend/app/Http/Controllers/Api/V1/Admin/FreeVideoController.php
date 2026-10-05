@@ -41,8 +41,8 @@ class FreeVideoController extends Controller
 
         if (! $youtubeId) {
             return response()->json([
-                'message' => 'সঠিক ইউটিউব ভিডিও লিংক বা আইডি দিন।',
-                'errors' => ['youtube_url' => ['সঠিক ইউটিউব ভিডিও লিংক বা আইডি দিন।']],
+                'message' => __('govjob.admin.youtube_invalid'),
+                'errors' => ['youtube_url' => [__('govjob.admin.youtube_invalid')]],
             ], 422);
         }
 
@@ -81,8 +81,8 @@ class FreeVideoController extends Controller
             $youtubeId = FreeVideo::extractYoutubeId($rawYoutube);
             if (! $youtubeId) {
                 return response()->json([
-                    'message' => 'সঠিক ইউটিউব ভিডিও লিংক বা আইডি দিন।',
-                    'errors' => ['youtube_url' => ['সঠিক ইউটিউব ভিডিও লিংক বা আইডি দিন।']],
+                    'message' => __('govjob.admin.youtube_invalid'),
+                    'errors' => ['youtube_url' => [__('govjob.admin.youtube_invalid')]],
                 ], 422);
             }
             $validated['youtube_id'] = $youtubeId;

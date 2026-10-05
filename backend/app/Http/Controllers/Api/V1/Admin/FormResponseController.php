@@ -70,7 +70,7 @@ class FormResponseController extends Controller
         $response = FormResponse::query()->findOrFail($id);
 
         if (! $response->screenshot_path || ! Storage::disk('local')->exists($response->screenshot_path)) {
-            throw new NotFoundHttpException('স্ক্রিনশট ফাইলটি খুঁজে পাওয়া যায়নি।');
+            throw new NotFoundHttpException(__('govjob.admin.screenshot_missing'));
         }
 
         return Storage::disk('local')->response($response->screenshot_path);
@@ -107,7 +107,7 @@ class FormResponseController extends Controller
         );
 
         return response()->json([
-            'message' => 'টাকার পরিমাণ সফলভাবে সংশোধন করা হয়েছে।',
+            'message' => __('govjob.admin.amount_corrected'),
             'data' => $updated,
         ]);
     }
@@ -118,7 +118,7 @@ class FormResponseController extends Controller
         $updated = $enrollments->approve($response, $request->user());
 
         return response()->json([
-            'message' => 'পেমেন্ট সফলভাবে অনুমোদিত হয়েছে এবং শিক্ষার্থী কোর্সে যুক্ত হয়েছে।',
+            'message' => __('govjob.admin.payment_approved'),
             'data' => $updated,
         ]);
     }
@@ -133,7 +133,7 @@ class FormResponseController extends Controller
         $updated = $enrollments->reject($response, $request->user(), (string) $request->input('reason'));
 
         return response()->json([
-            'message' => 'পেমেন্ট আবেদন প্রত্যাখ্যাত হয়েছে।',
+            'message' => __('govjob.admin.payment_rejected'),
             'data' => $updated,
         ]);
     }
@@ -147,7 +147,7 @@ class FormResponseController extends Controller
         $updated = $enrollments->unapprove($response, $request->user());
 
         return response()->json([
-            'message' => 'পেমেন্ট আন-অ্যাপ্রুভ করা হয়েছে এবং সংশ্লিষ্ট ভর্তি বাতিল হয়েছে।',
+            'message' => __('govjob.admin.payment_unapproved'),
             'data' => $updated,
         ]);
     }

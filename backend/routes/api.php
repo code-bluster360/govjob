@@ -70,7 +70,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Admin & Staff shared management endpoints (architecture §8)
-    Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'active', 'role:admin,staff'])->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['english', 'auth:sanctum', 'active', 'role:admin,staff'])->group(function () {
         Route::get('dashboard', DashboardController::class);
         Route::get('enrollments', [AdminEnrollmentController::class, 'index']);
         Route::patch('enrollments/{id}/fb-joined', [AdminEnrollmentController::class, 'updateFbJoined']);
@@ -89,7 +89,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Admin-only management endpoints (architecture §8 - marked with 🔒)
-    Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'active', 'role:admin'])->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['english', 'auth:sanctum', 'active', 'role:admin'])->group(function () {
         // Form response unapproval (strictly admin only)
         Route::post('form-responses/{id}/unapprove', [FormResponseController::class, 'unapprove']);
 

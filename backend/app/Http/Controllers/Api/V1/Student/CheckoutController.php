@@ -6,7 +6,6 @@ use App\Enums\EnrollmentWindow;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\PaymentMethod;
-use App\Services\SettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -15,10 +14,10 @@ class CheckoutController extends Controller
 {
     /**
      * Checkout details for a course (architecture §6.8, §8).
-     * Returns the resolved header description, expected amount, and active payment
+     * Returns the course's payment form header, expected amount, and active payment
      * methods with their receiving numbers.
      */
-    public function __invoke(Request $request, string $slug, SettingsService $settings): JsonResponse
+    public function __invoke(Request $request, string $slug): JsonResponse
     {
         $course = Course::query()->published()->where('slug', $slug)->firstOrFail();
         $student = $request->user();
@@ -40,9 +39,6 @@ class CheckoutController extends Controller
             throw new UnprocessableEntityHttpException('এই কোর্সের পেমেন্ট ফর্ম বর্তমানে বন্ধ আছে।');
         }
 
-        // Resolved header description: course's own, or default from Settings
-        $resolvedHeader = $paymentForm->header_description ?: $settings->get('checkout.default_form_header');
-
         $paymentMethods = PaymentMethod::query()->usable()->ordered()->get()->map(fn (PaymentMethod $method) => [
             'id' => $method->id,
             'name' => $method->name,
@@ -63,11 +59,11 @@ class CheckoutController extends Controller
                 'effective_price' => $course->pricing()->effectivePrice(),
             ],
             'form_no' => $paymentForm->id,
-            'header_description' => $resolvedHeader,
+            'header_description' => $paymentForm->header_description,
             'payment_form' => [
                 'id' => $paymentForm->id,
                 'form_no' => $paymentForm->id,
-                'header_description' => $resolvedHeader,
+                'header_description' => $paymentForm->header_description,
                 'is_active' => $paymentForm->is_active,
             ],
             'expected_amount' => $course->pricing()->effectivePrice(),

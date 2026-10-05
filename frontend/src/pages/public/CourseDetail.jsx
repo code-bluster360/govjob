@@ -190,16 +190,6 @@ export default function CourseDetail() {
                   </span>
                 </div>
               )}
-              {course.enrollment_starts_at && (
-                <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs sm:text-sm text-fg-2">
-                  <Clock className="size-4 text-secondary-400" aria-hidden="true" />
-                  <span>
-                    <strong className="text-fg">{t('courseDetail.enrollmentPeriod')}:</strong>{' '}
-                    {formatDate(course.enrollment_starts_at)}
-                    {course.enrollment_ends_at ? ` – ${formatDate(course.enrollment_ends_at)}` : ''}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
 

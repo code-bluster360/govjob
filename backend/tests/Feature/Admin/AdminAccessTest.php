@@ -44,3 +44,20 @@ it('lets admins in', function () {
         ->getJson('/api/v1/admin/courses')
         ->assertOk();
 });
+
+it('lets staff manage free classes', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)->getJson('/api/v1/admin/free-videos')->assertOk();
+
+    $id = $this->actingAs($staff)->postJson('/api/v1/admin/free-videos', [
+        'title' => 'Free class',
+        'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    ])->assertCreated()->json('id');
+
+    $this->actingAs($staff)->putJson("/api/v1/admin/free-videos/{$id}", ['title' => 'Renamed'])
+        ->assertOk()
+        ->assertJsonPath('title', 'Renamed');
+
+    $this->actingAs($staff)->deleteJson("/api/v1/admin/free-videos/{$id}")->assertNoContent();
+});

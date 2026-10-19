@@ -38,7 +38,7 @@ const NAV = [
   { to: '/admin/courses', label: 'admin.nav.courses', icon: BookOpen, roles: ['admin'] },
   { to: '/admin/categories', label: 'admin.nav.categories', icon: FolderTree, roles: ['admin'] },
   { to: '/admin/teachers', label: 'admin.nav.teachers', icon: GraduationCap, roles: ['admin'] },
-  { to: '/admin/free-videos', label: 'admin.nav.freeVideos', icon: Video, roles: ['admin'] },
+  { to: '/admin/free-videos', label: 'admin.nav.freeVideos', icon: Video, roles: ['admin', 'staff'] },
   { to: '/admin/settings', label: 'admin.nav.settings', icon: Settings, roles: ['admin'] },
 ]
 

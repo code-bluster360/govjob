@@ -86,6 +86,9 @@ Route::prefix('v1')->group(function () {
         Route::get('payment-forms', PaymentFormController::class);
         Route::get('students', [StudentManagementController::class, 'index']);
         Route::get('students/{id}', [StudentManagementController::class, 'show']);
+
+        // Free classes (public YouTube videos)
+        Route::apiResource('free-videos', AdminFreeVideoController::class);
     });
 
     // Admin-only management endpoints (architecture §8 - marked with 🔒)
@@ -109,7 +112,6 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('categories', AdminCategoryController::class);
         Route::apiResource('teachers', TeacherController::class);
         Route::apiResource('courses', AdminCourseController::class);
-        Route::apiResource('free-videos', AdminFreeVideoController::class);
         Route::apiResource('payment-methods', PaymentMethodController::class);
         Route::get('settings', [SettingController::class, 'show']);
         Route::put('settings', [SettingController::class, 'update']);

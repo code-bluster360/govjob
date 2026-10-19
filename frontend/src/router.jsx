@@ -99,6 +99,7 @@ export const router = createBrowserRouter([
               { path: 'form-responses', lazy: page(() => import('./pages/admin/FormResponsesPage.jsx')) },
               { path: 'enrollments', lazy: page(() => import('./pages/admin/EnrollmentsPage.jsx')) },
               { path: 'students', lazy: page(() => import('./pages/admin/StudentsPage.jsx')) },
+              { path: 'free-videos', lazy: page(() => import('./pages/admin/FreeVideosAdminPage.jsx')) },
 
               // Admin-only routes
               {
@@ -121,17 +122,6 @@ export const router = createBrowserRouter([
                 ),
                 children: [
                   { index: true, lazy: page(() => import('./pages/admin/StaffPage.jsx')) },
-                ],
-              },
-              {
-                path: 'free-videos',
-                element: (
-                  <RequireRole roles={['admin']}>
-                    <Outlet />
-                  </RequireRole>
-                ),
-                children: [
-                  { index: true, lazy: page(() => import('./pages/admin/FreeVideosAdminPage.jsx')) },
                 ],
               },
               {

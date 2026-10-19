@@ -4,9 +4,9 @@ import {
   createFreeVideo,
   deleteFreeVideo,
   listAdminFreeVideos,
-  listCategories,
   updateFreeVideo,
 } from '../../api/admin.js'
+import { fetchCategories } from '../../api/public.js'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
@@ -38,8 +38,9 @@ export default function FreeVideosAdminPage() {
   const [errors, setErrors] = useState({})
 
   useEffect(() => {
-    listCategories()
-      .then((res) => setCategories(res.data ?? res))
+    // Public endpoint: staff can't read /admin/categories
+    fetchCategories()
+      .then(setCategories)
       .catch(() => {})
   }, [])
 

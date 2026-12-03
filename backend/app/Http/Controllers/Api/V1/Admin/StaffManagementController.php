@@ -22,7 +22,7 @@ class StaffManagementController extends Controller
         $staff = User::query()
             ->where('role', UserRole::Staff)
             ->latest('id')
-            ->get(['id', 'name', 'mobile', 'status', 'last_login_at', 'created_at']);
+            ->get(['id', 'name', 'mobile', 'status', 'can_manage_materials', 'last_login_at', 'created_at']);
 
         return response()->json(['data' => $staff]);
     }
@@ -37,6 +37,7 @@ class StaffManagementController extends Controller
         ]);
 
         $validated = $request->validate([
+            'can_manage_materials' => ['sometimes', 'boolean'],
             'name' => ['required', 'string', 'max:100'],
             'mobile' => ['required', new BdMobile, 'unique:users,mobile'],
             'password' => ['required', 'string', 'min:8'],
@@ -47,6 +48,7 @@ class StaffManagementController extends Controller
             'mobile' => $validated['mobile'],
             'password' => $validated['password'],
         ]);
+        $user->can_manage_materials = $validated['can_manage_materials'] ?? false;
         $user->role = UserRole::Staff;
         $user->status = UserStatus::Active;
         $user->mobile_verified_at = now();
@@ -70,11 +72,13 @@ class StaffManagementController extends Controller
         }
 
         $validated = $request->validate([
+            'can_manage_materials' => ['sometimes', 'boolean'],
             'name' => ['required', 'string', 'max:100'],
             'mobile' => ['required', new BdMobile, Rule::unique('users', 'mobile')->ignore($staff->id)],
             'password' => ['nullable', 'string', 'min:8'],
         ]);
 
+        $staff->can_manage_materials = $validated['can_manage_materials'] ?? $staff->can_manage_materials;
         $staff->name = $validated['name'];
         $staff->mobile = $validated['mobile'];
         if (! empty($validated['password'])) {

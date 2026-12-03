@@ -5,6 +5,7 @@ import { isAdminPath } from './locale.js'
 // with {name}-style placeholders: t('admin.welcome', { name: 'Rahim' }).
 // Inside the admin panel t() reads the English strings in en.js first.
 const bn = {
+  materials: { nav: 'কোর্স ম্যাটেরিয়ালস' },
   brand: {
     name: 'GovJob',
     tagline: 'Ultimus to Job seeker',

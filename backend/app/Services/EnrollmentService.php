@@ -320,6 +320,11 @@ class EnrollmentService
                 throw new UnprocessableEntityHttpException(__('govjob.enrollment.unapprove_only_approved'));
             }
 
+            $transferredEnrollment = Enrollment::where('form_response_id', $lockedResponse->id)->first();
+            if ($transferredEnrollment && DB::table('course_transfers')->where('enrollment_id', $transferredEnrollment->id)->exists()) {
+                throw new ConflictHttpException('This payment belongs to a transferred enrollment. It cannot be unapproved through the original payment request.');
+            }
+
             // Remove the linked enrollment only
             Enrollment::query()->where('form_response_id', $lockedResponse->id)->delete();
 

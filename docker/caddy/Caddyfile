@@ -1,9 +1,13 @@
 # Production: automatic HTTPS for $DOMAIN, React SPA + Laravel API on one origin.
 {$DOMAIN} {
 	request_body {
-		max_size 25MB
+		max_size 70MB
 	}
 	encode zstd gzip
+
+	# Private/account pages and APIs must not appear in search results.
+	@privatePages path /player-demo /admin /admin/* /my-courses /my-courses/* /my-payments /profile /login /signup /forgot-password /courses/*/checkout /api/*
+	header @privatePages X-Robots-Tag "noindex, nofollow"
 
 	header {
 		Strict-Transport-Security "max-age=31536000"

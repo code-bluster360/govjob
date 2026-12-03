@@ -17,6 +17,7 @@ import {
   resetStudentPassword,
   toggleBlockStudent,
 } from '../../api/admin.js'
+import CourseTransferModal from '../../components/course/CourseTransferModal.jsx'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
@@ -34,6 +35,7 @@ import { formatDate, formatTaka } from '../../lib/format.js'
 export default function StudentsPage() {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
+  const [transfer, setTransfer] = useState(null)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [courseFilter, setCourseFilter] = useState('')
@@ -404,6 +406,7 @@ export default function StudentsPage() {
                         </div>
                         <div className="text-right">
                           <div className="font-bold text-primary-400">{formatTaka(enr.paid_amount)}</div>
+                          {isAdmin && <Button size="sm" variant="secondary" className="mt-2" onClick={() => { setTransfer({ student: studentDetail, enrollment: enr }); setSelectedStudentId(null) }}>Transfer course</Button>}
                           <div className={enr.fb_joined ? 'text-primary-400' : 'text-warning'}>
                             {enr.fb_joined ? t('adminStudents.fbJoined') : t('adminStudents.fbPending')}
                           </div>
@@ -414,6 +417,14 @@ export default function StudentsPage() {
                 )}
               </div>
 
+              {studentDetail.course_transfers?.length > 0 && <section>
+                <h4 className="mb-2 font-semibold">Course transfer history</h4>
+                {studentDetail.course_transfers.map(item => <div key={item.id} className="mb-2 rounded-xl border border-line p-3 text-sm">
+                  <p>{item.from_title} → {item.to_title}</p>
+                  <p className="text-fg-muted">Additional received: {formatTaka(item.additional_amount)} · {formatDate(item.created_at, { withTime: true })} · {item.admin_name}</p>
+                  {item.note && <p>{item.note}</p>}
+                </div>)}
+              </section>}
               {/* Payment Submissions */}
               <div>
                 <h4 className="mb-2 font-semibold text-fg">{t('adminStudents.paymentRequests', { count: studentDetail.form_responses?.length ?? 0 })}</h4>
@@ -443,6 +454,7 @@ export default function StudentsPage() {
         </Modal>
       )}
 
+      {transfer && <CourseTransferModal {...transfer} onClose={() => setTransfer(null)} onSaved={id => { setTransfer(null); toast.success('Student transferred successfully.'); loadList(); openStudentDetail(id) }} />}
       {/* Reset Password Modal */}
       {resettingId && (
         <Modal

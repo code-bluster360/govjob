@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CourseController as AdminCourseController;
+use App\Http\Controllers\Api\V1\Admin\CourseTransferController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\EnrollmentController as AdminEnrollmentController;
 use App\Http\Controllers\Api\V1\Admin\FormResponseController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SendOtpController;
 use App\Http\Controllers\Api\V1\Auth\VerifyOtpController;
+use App\Http\Controllers\Api\V1\CourseMaterialsController;
 use App\Http\Controllers\Api\V1\Public\CategoryController;
 use App\Http\Controllers\Api\V1\Public\CourseController;
 use App\Http\Controllers\Api\V1\Public\FreeVideoController;
@@ -61,6 +63,7 @@ Route::prefix('v1')->group(function () {
 
         // Student-specific enrollment & payment endpoints
         Route::middleware('role:student')->group(function () {
+            Route::get('me/courses/{course}/materials', [CourseMaterialsController::class, 'index']);
             Route::get('me/courses', MyCoursesController::class);
             Route::get('me/payments', MyPaymentsController::class);
             Route::get('courses/{slug}/checkout', CheckoutController::class);
@@ -71,6 +74,12 @@ Route::prefix('v1')->group(function () {
 
     // Admin & Staff shared management endpoints (architecture §8)
     Route::prefix('admin')->name('admin.')->middleware(['english', 'auth:sanctum', 'active', 'role:admin,staff'])->group(function () {
+        Route::get('material-courses', [CourseMaterialsController::class, 'courses']);
+        Route::get('courses/{course}/materials', [CourseMaterialsController::class, 'index']);
+        Route::post('courses/{course}/materials/{kind}/reorder', [CourseMaterialsController::class, 'reorder']);
+        Route::post('courses/{course}/materials/{kind}', [CourseMaterialsController::class, 'store']);
+        Route::post('courses/{course}/materials/{kind}/{id}', [CourseMaterialsController::class, 'update']);
+        Route::delete('courses/{course}/materials/{kind}/{id}', [CourseMaterialsController::class, 'destroy']);
         Route::get('dashboard', DashboardController::class);
         Route::get('enrollments', [AdminEnrollmentController::class, 'index']);
         Route::patch('enrollments/{id}/fb-joined', [AdminEnrollmentController::class, 'updateFbJoined']);
@@ -103,6 +112,9 @@ Route::prefix('v1')->group(function () {
         Route::post('students/{id}/block', [StudentManagementController::class, 'toggleBlock']);
         Route::post('students/{id}/reset-password', [StudentManagementController::class, 'resetPassword']);
         Route::post('students/{id}/enrollments', [StudentManagementController::class, 'manualEnroll']);
+
+        Route::get('transfer-courses', [CourseTransferController::class, 'courses']);
+        Route::post('students/{id}/transfer', [CourseTransferController::class, 'store']);
 
         // Staff management CRUD
         Route::apiResource('staff', StaffManagementController::class)->except(['create', 'show', 'edit']);

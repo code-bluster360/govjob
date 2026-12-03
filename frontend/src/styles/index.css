@@ -99,3 +99,28 @@
   overflow: hidden;
 }
 
+
+/* Shared player: keep both toolbars visible without covering YouTube's native menus. */
+.combined-youtube-player .plyr--video {
+  aspect-ratio: auto;
+  height: auto;
+  overflow: visible;
+}
+.combined-youtube-player .plyr__video-wrapper {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  margin: 0;
+}
+.combined-youtube-player .plyr--video > .plyr__controls {
+  position: relative;
+  padding: 12px;
+  background: #14232e;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.combined-youtube-player .plyr__poster { display: none; }
+.combined-youtube-player iframe { pointer-events: auto; }
+.combined-youtube-player .plyr--video { display: flex; flex-direction: column; }
+.combined-youtube-player .plyr__video-wrapper { order: 0; }
+.combined-youtube-player .plyr--video > .plyr__controls { order: 1; width: 100%; }

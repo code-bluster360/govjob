@@ -26,6 +26,7 @@ export function AuthProvider({ children }) {
     await authApi.logout()
     queryClient.setQueryData(queryKeys.me, null)
     queryClient.removeQueries({ queryKey: ['admin'] })
+    queryClient.removeQueries({ queryKey: ['student-materials'] })
   }, [queryClient])
 
   const value = useMemo(

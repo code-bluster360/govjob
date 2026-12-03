@@ -112,6 +112,7 @@ export default function MyCoursesPage() {
                     </div>
                   </div>
 
+                  <Link to={`/my-courses/${course.id}/materials`} className="mt-5 flex min-h-11 items-center justify-center rounded-xl bg-primary-500 px-4 py-3 font-semibold text-ink hover:bg-primary-400">কোর্স ম্যাটেরিয়ালস</Link>
                   {/* Facebook Group Action Box */}
                   <div className="mt-5 border-t border-line pt-4">
                     {course.facebook_group_url ? (

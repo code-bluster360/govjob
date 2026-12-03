@@ -3,9 +3,9 @@ import Plyr from 'plyr'
 import 'plyr/dist/plyr.css'
 
 /**
- * Plyr video player for YouTube free classes (theme-aligned with GovJob).
+ * Shared YouTube player: native quality controls with a separate Plyr toolbar.
  */
-export default function PlyrPlayer({ youtubeId, title = 'Free Class Video', autoplay = true }) {
+export default function PlyrPlayer({ youtubeId, title = 'Free Class Video', autoplay = true, nativeControls = true }) {
   const containerRef = useRef(null)
   const playerRef = useRef(null)
 
@@ -17,8 +17,9 @@ export default function PlyrPlayer({ youtubeId, title = 'Free Class Video', auto
       player = new Plyr(containerRef.current, {
         autoplay,
         hideControls: false,
+        clickToPlay: !nativeControls,
         controls: [
-          'play-large',
+          ...(!nativeControls ? ['play-large'] : []),
           'play',
           'progress',
           'current-time',
@@ -29,10 +30,12 @@ export default function PlyrPlayer({ youtubeId, title = 'Free Class Video', auto
           'pip',
           'fullscreen',
         ],
-        settings: ['quality', 'speed'],
+        settings: ['speed'],
         speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] },
         youtube: {
           noCookie: true,
+          controls: nativeControls ? 1 : 0,
+          disablekb: nativeControls ? 0 : 1,
           rel: 0,
           showinfo: 0,
           iv_load_policy: 3,
@@ -54,16 +57,17 @@ export default function PlyrPlayer({ youtubeId, title = 'Free Class Video', auto
         playerRef.current = null
       }
     }
-  }, [youtubeId, autoplay])
+  }, [youtubeId, autoplay, nativeControls])
 
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const iframeSrc = `https://www.youtube-nocookie.com/embed/${youtubeId}?origin=${encodeURIComponent(origin)}&iv_load_policy=3&modestbranding=1&playsinline=1&showinfo=0&rel=0&enablejsapi=1${autoplay ? '&autoplay=1' : ''}`
+  const iframeSrc = `https://www.youtube-nocookie.com/embed/${youtubeId}?controls=${nativeControls ? 1 : 0}&origin=${encodeURIComponent(origin)}&iv_load_policy=3&modestbranding=1&playsinline=1&showinfo=0&rel=0&enablejsapi=1${autoplay ? '&autoplay=1' : ''}`
 
   return (
-    <div key={youtubeId} className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-2xl">
+    <div key={youtubeId} className={`relative w-full rounded-xl bg-black shadow-2xl ${nativeControls ? 'combined-youtube-player' : 'aspect-video overflow-hidden'}`}>
       <div ref={containerRef} className="plyr__video-embed size-full">
         <iframe
           src={iframeSrc}
+          referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           title={title}

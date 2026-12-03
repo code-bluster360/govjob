@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\EnrollmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StudentManagementController extends Controller
 {
@@ -48,6 +49,13 @@ class StudentManagementController extends Controller
                 'formResponses' => fn ($q) => $q->with(['course:id,title,slug', 'paymentMethod:id,name'])->latest('id'),
             ])
             ->findOrFail($id);
+
+        $student->setAttribute('course_transfers', DB::table('course_transfers as transfers')
+            ->join('courses as source', 'source.id', '=', 'transfers.from_course_id')
+            ->join('courses as target', 'target.id', '=', 'transfers.to_course_id')
+            ->join('users as actor', 'actor.id', '=', 'transfers.admin_id')
+            ->where('transfers.user_id', $student->id)->orderByDesc('transfers.id')
+            ->get(['transfers.*', 'source.title as from_title', 'target.title as to_title', 'actor.name as admin_name']));
 
         return response()->json(['data' => $student]);
     }

@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private files must pass the authenticated controllers, not bearer signed URLs.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

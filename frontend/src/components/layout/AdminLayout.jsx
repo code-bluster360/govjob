@@ -29,6 +29,7 @@ import { BrandLink } from './Brand.jsx'
 
 // Items a role can't use are hidden, not disabled (theme.md §5.9).
 const NAV = [
+  { to: '/admin/course-materials', label: 'materials.nav', icon: BookOpen, roles: ['admin', 'staff'], materials: true },
   { to: '/admin', end: true, label: 'admin.nav.dashboard', icon: LayoutDashboard, roles: ['admin', 'staff'] },
   { to: '/admin/form-responses', label: 'admin.nav.formResponses', icon: FileCheck2, roles: ['admin', 'staff'] },
   { to: '/admin/enrollments', label: 'admin.nav.enrollments', icon: Users, roles: ['admin', 'staff'] },
@@ -92,7 +93,7 @@ export default function AdminLayout() {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {NAV.filter((item) => item.roles.includes(user.role)).map(({ to, end, label, icon: Icon }) => (
+          {NAV.filter((item) => item.roles.includes(user.role) && (!item.materials || user.role === 'admin' || user.can_manage_materials)).map(({ to, end, label, icon: Icon }) => (
             <Tooltip key={to} side="right" className="w-full" content={t(label.replace('admin.nav.', 'tips.nav.'))}>
               <NavLink
                 to={to}

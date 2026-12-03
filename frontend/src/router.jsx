@@ -1,4 +1,5 @@
 import { createBrowserRouter, Outlet } from 'react-router'
+import PageMetadata from './components/seo/PageMetadata.jsx'
 import { FullPageLoader } from './components/layout/Brand.jsx'
 import PublicLayout from './components/layout/PublicLayout.jsx'
 import RequireRole from './components/layout/RequireRole.jsx'
@@ -11,6 +12,7 @@ const page = (load) => async () => ({ Component: (await load()).default })
 
 export const router = createBrowserRouter([
   {
+    element: <><PageMetadata /><Outlet /></>,
     HydrateFallback: FullPageLoader,
     ErrorBoundary: RouteError,
     children: [
@@ -48,6 +50,7 @@ export const router = createBrowserRouter([
             ),
             children: [
               { index: true, lazy: page(() => import('./pages/student/MyCoursesPage.jsx')) },
+              { path: ':id/materials', lazy: page(() => import('./pages/student/CourseMaterialsPage.jsx')) },
             ],
           },
           {
@@ -77,6 +80,8 @@ export const router = createBrowserRouter([
         ],
       },
 
+      { path: '/player-demo', lazy: page(() => import('./pages/public/PlayerDemo.jsx')) },
+
       // Auth pages (centered card on brand glow)
       { path: '/login', element: <Login /> },
       { path: '/signup', lazy: page(() => import('./pages/auth/Signup.jsx')) },
@@ -100,6 +105,8 @@ export const router = createBrowserRouter([
               { path: 'enrollments', lazy: page(() => import('./pages/admin/EnrollmentsPage.jsx')) },
               { path: 'students', lazy: page(() => import('./pages/admin/StudentsPage.jsx')) },
               { path: 'free-videos', lazy: page(() => import('./pages/admin/FreeVideosAdminPage.jsx')) },
+
+              { path: 'course-materials/:id?', lazy: page(() => import('./pages/admin/courses/CourseMaterials.jsx')) },
 
               // Admin-only routes
               {

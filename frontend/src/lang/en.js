@@ -2,6 +2,7 @@
 // reads this file first inside the admin panel and falls back to Bangla for anything missing.
 // `tips` holds the tooltip explanations shown next to admin fields, buttons and menu items.
 const en = {
+  materials: { nav: 'Course materials' },
   brand: {
     name: 'GovJob',
     tagline: 'Ultimus to Job seeker',

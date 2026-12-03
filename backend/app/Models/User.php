@@ -35,6 +35,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'can_manage_materials' => 'boolean',
             'role' => UserRole::class,
             'status' => UserStatus::class,
             'mobile_verified_at' => 'datetime',
@@ -57,6 +58,11 @@ class User extends Authenticatable
     public function isStaffOrAdmin(): bool
     {
         return $this->hasRole(UserRole::Staff, UserRole::Admin);
+    }
+
+    public function canManageMaterials(): bool
+    {
+        return $this->isAdmin() || ($this->hasRole(UserRole::Staff) && $this->can_manage_materials);
     }
 
     public function isActive(): bool

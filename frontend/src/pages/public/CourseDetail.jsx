@@ -95,6 +95,7 @@ export default function CourseDetail() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-12">
+      {user?.role === 'student' && course.viewer?.is_enrolled && <ButtonLink className="mb-5" to={`/my-courses/${course.id}/materials`}>কোর্স ম্যাটেরিয়ালস</ButtonLink>}
       {/* Breadcrumb (theme.md §5.6) */}
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-fg-muted">
         <Link to="/" className="hover:text-fg transition-colors">

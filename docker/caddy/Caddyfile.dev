@@ -7,7 +7,7 @@
 
 :80 {
 	request_body {
-		max_size 25MB
+		max_size 70MB
 	}
 	encode zstd gzip
 

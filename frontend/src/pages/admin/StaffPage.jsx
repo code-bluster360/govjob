@@ -24,6 +24,7 @@ export default function StaffPage() {
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
+  const [canManageMaterials, setCanManageMaterials] = useState(false)
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState({})
 
@@ -42,6 +43,7 @@ export default function StaffPage() {
 
   function openCreate() {
     setEditingStaff(null)
+    setCanManageMaterials(false)
     setName('')
     setMobile('')
     setPassword('')
@@ -51,6 +53,7 @@ export default function StaffPage() {
 
   function openEdit(staff) {
     setEditingStaff(staff)
+    setCanManageMaterials(Boolean(staff.can_manage_materials))
     setName(staff.name)
     setMobile(staff.mobile)
     setPassword('')
@@ -77,7 +80,7 @@ export default function StaffPage() {
     setSaving(true)
     try {
       if (editingStaff) {
-        const payload = { name: name.trim(), mobile: mobile.trim() }
+        const payload = { name: name.trim(), mobile: mobile.trim(), can_manage_materials: canManageMaterials }
         if (password) payload.password = password
         await updateStaff(editingStaff.id, payload)
         toast.success(t('adminStaff.updated'))
@@ -86,6 +89,7 @@ export default function StaffPage() {
           name: name.trim(),
           mobile: mobile.trim(),
           password,
+          can_manage_materials: canManageMaterials,
         })
         toast.success(t('adminStaff.created'))
       }
@@ -245,6 +249,7 @@ export default function StaffPage() {
               />
             </Field>
 
+            <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={canManageMaterials} onChange={e => setCanManageMaterials(e.target.checked)} className="mt-1" /><span>Manage course materials<span className="mt-1 block text-fg-muted">Create, publish, sort, edit and delete materials for all courses.</span></span></label>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" onClick={() => setModalOpen(false)}>
                 {t('common.cancel')}

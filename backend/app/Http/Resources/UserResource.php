@@ -21,6 +21,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'mobile' => $this->mobile,
             'role' => $this->role->value,
+            'can_manage_materials' => $this->resource->canManageMaterials(),
             'age' => $this->age,
             'facebook_url' => $this->facebook_url,
             'preparing_for' => $this->whenLoaded('preparations', fn () => $this->preparations->pluck('id')->all()),

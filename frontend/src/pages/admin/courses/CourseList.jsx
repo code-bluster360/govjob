@@ -155,6 +155,7 @@ export default function CourseList() {
                     <td className="px-4 py-3 tabular-nums text-fg-2">{formatNumber(course.enrollments_count, { latin: true })}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
+                        <ButtonLink to={`/admin/course-materials/${course.id}`} variant="secondary" size="sm" icon={BookOpen}>Materials</ButtonLink>
                         <ButtonLink
                           to={`/admin/courses/${course.id}/edit`}
                           variant="ghost"

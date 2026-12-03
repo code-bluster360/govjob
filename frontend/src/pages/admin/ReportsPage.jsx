@@ -70,7 +70,7 @@ export default function ReportsPage() {
     }
   }
 
-  const rows = reportData?.data?.data ?? []
+  const rows = reportData?.report?.data ?? []
   const totalAmount = reportData?.total_amount ?? 0
   const totalCount = reportData?.total_count ?? 0
 

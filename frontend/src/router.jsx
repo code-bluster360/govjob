@@ -109,6 +109,7 @@ export const router = createBrowserRouter([
               { path: 'course-materials/:id?', lazy: page(() => import('./pages/admin/courses/CourseMaterials.jsx')) },
 
               // Admin-only routes
+              { path: 'activity-logs', element: <RequireRole roles={['admin']}><Outlet /></RequireRole>, children: [{ index: true, lazy: page(() => import('./pages/admin/ActivityLogs.jsx')) }] },
               {
                 path: 'reports',
                 element: (

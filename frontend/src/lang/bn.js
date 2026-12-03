@@ -160,6 +160,7 @@ const bn = {
       courses: 'কোর্স',
       categories: 'ক্যাটাগরি',
       teachers: 'শিক্ষক',
+      activityLogs: 'অ্যাক্টিভিটি লগ',
       freeVideos: 'ফ্রি ক্লাস',
       settings: 'সেটিংস',
     },

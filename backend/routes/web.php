@@ -7,4 +7,4 @@ use Illuminate\Support\Facades\Route;
 // an Origin/Referer header). Use the web session middleware so authentication
 // does not depend on Sanctum's SPA-origin detection for these GET requests.
 Route::get('/api/v1/courses/{course}/materials/{id}/file', [CourseMaterialsController::class, 'file'])
-    ->middleware(['auth:sanctum', 'active']);
+    ->middleware(['auth:sanctum', \App\Http\Middleware\LogAdminActivity::class, 'active']);

@@ -29,6 +29,7 @@ import { BrandLink } from './Brand.jsx'
 
 // Items a role can't use are hidden, not disabled (theme.md §5.9).
 const NAV = [
+  { to: '/admin/activity-logs', label: 'admin.nav.activityLogs', icon: Shield, roles: ['admin'] },
   { to: '/admin/course-materials', label: 'materials.nav', icon: BookOpen, roles: ['admin', 'staff'], materials: true },
   { to: '/admin', end: true, label: 'admin.nav.dashboard', icon: LayoutDashboard, roles: ['admin', 'staff'] },
   { to: '/admin/form-responses', label: 'admin.nav.formResponses', icon: FileCheck2, roles: ['admin', 'staff'] },

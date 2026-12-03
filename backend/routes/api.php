@@ -43,8 +43,8 @@ Route::prefix('v1')->group(function () {
     Route::post('auth/otp/verify', VerifyOtpController::class)->middleware('throttle:otp.verify');
     Route::post('auth/register', RegisterController::class)->middleware('throttle:register');
     Route::post('auth/password/reset', PasswordResetController::class);
-    Route::post('auth/login', LoginController::class)->middleware('throttle:login');
-    Route::post('auth/logout', LogoutController::class)->middleware('auth:sanctum');
+    Route::post('auth/login', LoginController::class)->middleware(['throttle:login', \App\Http\Middleware\LogAdminActivity::class]);
+    Route::post('auth/logout', LogoutController::class)->middleware(['auth:sanctum', \App\Http\Middleware\LogAdminActivity::class]);
     Route::get('auth/me', MeController::class);
 
     // Public catalog & site info
@@ -56,7 +56,7 @@ Route::prefix('v1')->group(function () {
     Route::get('pages/{slug}', [PageController::class, 'show']);
 
     // Student & User Account endpoints (architecture §8)
-    Route::middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\LogAdminActivity::class, 'active'])->group(function () {
         Route::get('me/profile', [ProfileController::class, 'show']);
         Route::put('me/profile', [ProfileController::class, 'updateProfile']);
         Route::put('me/password', [ProfileController::class, 'updatePassword']);
@@ -73,7 +73,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Admin & Staff shared management endpoints (architecture §8)
-    Route::prefix('admin')->name('admin.')->middleware(['english', 'auth:sanctum', 'active', 'role:admin,staff'])->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['english', 'auth:sanctum', \App\Http\Middleware\LogAdminActivity::class, 'active', 'role:admin,staff'])->group(function () {
         Route::get('material-courses', [CourseMaterialsController::class, 'courses']);
         Route::get('courses/{course}/materials', [CourseMaterialsController::class, 'index']);
         Route::post('courses/{course}/materials/{kind}/reorder', [CourseMaterialsController::class, 'reorder']);
@@ -101,9 +101,11 @@ Route::prefix('v1')->group(function () {
     });
 
     // Admin-only management endpoints (architecture §8 - marked with 🔒)
-    Route::prefix('admin')->name('admin.')->middleware(['english', 'auth:sanctum', 'active', 'role:admin'])->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['english', 'auth:sanctum', \App\Http\Middleware\LogAdminActivity::class, 'active', 'role:admin'])->group(function () {
         // Form response unapproval (strictly admin only)
         Route::post('form-responses/{id}/unapprove', [FormResponseController::class, 'unapprove']);
+
+        Route::get('activity-logs', \App\Http\Controllers\Api\V1\Admin\ActivityLogController::class);
 
         // Reports (strictly admin only)
         Route::get('reports/enrollments', [ReportController::class, 'enrollments']);

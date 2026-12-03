@@ -96,6 +96,7 @@ const en = {
       courses: 'Courses',
       categories: 'Categories',
       teachers: 'Teachers',
+      activityLogs: 'Activity logs',
       freeVideos: 'Free classes',
       settings: 'Settings',
     },
